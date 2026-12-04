@@ -342,7 +342,6 @@ td.star-c,th.star-c{width:1%; text-align:center; padding-left:12px; padding-righ
 .chainpx{font-family:"Archivo",sans-serif; font-size:19px; font-weight:700; margin:4px 0 2px}
 .chainpx b{font-size:25px; color:var(--text)} .chainpx .dim{font-family:"IBM Plex Sans"; font-size:12px; font-weight:400}
 /* VIX-band → target-delta guide at the top of the Options Chain tab (compact, horizontal) */
-#chain-voltarget{margin:2px 0 12px}
 /* Expected-Move strip (Option Chain tab) + the ±1σ edge markers in the ladders */
 .emstrip{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;margin:2px 0 14px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2)}
 .emstrip .emitem{display:flex;gap:7px;align-items:baseline;font-size:13px;color:var(--faint)}
@@ -580,8 +579,7 @@ th.thelp:hover{color:var(--text)} th.thelp:hover .thi{border-color:var(--accent)
 
   <!-- ══════════ OPTIONS CHAIN ══════════ -->
   <section id="v-chain" class="view" hidden>
-    <div class="head"><h1>Options Chain</h1><div class="meta">Pick a ticker, then an expiry (DTE) — the full calls &amp; puts ladder with Δ, bid/ask, IV and OI. 🎯 marks the VIX-band sell target (calls ~5Δ below puts); the table below is an info-only guide — the engine itself always targets CSP ~0.30 · CC ~0.20.</div><span class="js-snap snap"></span></div>
-    <div id="chain-voltarget"></div>
+    <div class="head"><h1>Options Chain</h1><div class="meta">Pick a ticker, then an expiry (DTE) — the full calls &amp; puts ladder with Δ, bid/ask, IV and OI. 🎯 marks a VIX-band sell-target strike (a guide only) — the engine itself always targets CSP ~0.30 · CC ~0.20.</div><span class="js-snap snap"></span></div>
     <div id="chain-chips" class="chips"></div>
     <div id="chain-exps" class="etiles"></div>
     <div id="chain-body"></div>
@@ -1706,25 +1704,7 @@ function vixBand(){
   if(v<=25)    return mk('Elevated',0.20,'vt-elev');
   return               mk('High',0.15,'vt-high');
 }
-function renderVolTarget(){
-  const host=document.getElementById('chain-voltarget'); if(!host) return;
-  const b=vixBand(), pd=(b.putD*100).toFixed(0), cd=(b.callD*100).toFixed(0);
-  const bands=[['&lt; 20', b.vix!=null&&b.vix<20],
-               ['20–25',   b.vix!=null&&b.vix>=20&&b.vix<=25],
-               ['&gt; 25', b.vix!=null&&b.vix>25]];
-  const put=['30','20','15'], call=['25','15','10'];
-  const head=bands.map(r=>`<th class="${r[1]?'on':''}">${r[0]}</th>`).join('');
-  const prow=bands.map((r,i)=>`<td class="${r[1]?'on':''}">${put[i]}Δ</td>`).join('');
-  const crow=bands.map((r,i)=>`<td class="${r[1]?'on':''}">${call[i]}Δ</td>`).join('');
-  host.innerHTML=`<div class="vtcard ${b.cls}" title="Info only — a general guide, not what the engine does. VIX is a market-wide gauge; each stock has its own IV, so read this as a suggestion and let the name's own vol and live quotes set the final strike. The engine itself always targets CSP ~0.30 / CC ~0.20.">
-    <div class="vtnow">VIX <b>${b.vix==null?'—':b.vix.toFixed(1)}</b> → <b>${b.label}</b> → put <b>~${pd}Δ</b> · call <b>~${cd}Δ</b></div>
-    <table class="vttable"><thead><tr><th class="vtlbl">VIX</th>${head}</tr></thead>
-      <tbody><tr><th class="vtlbl">Put Δ</th>${prow}</tr><tr><th class="vtlbl">Call Δ</th>${crow}</tr></tbody></table>
-    <div class="vtnote">Info only — a general recommendation. VIX is market-wide; each stock has its own vol, so treat this as a suggestion. The engine always targets <b>CSP ~0.30 · CC ~0.20</b>.</div>
-  </div>`;
-}
 function renderChain(){
-  renderVolTarget();
   const chains=DATA.chains||{}; const tks=selTks();
   const cc=document.getElementById('chain-chips');
   cc.innerHTML=tks.map(t=>`<span class="cchip${chains[t]?'':' noch'}${MYWL.picks.has(t)?' mine':''}" data-t="${t}">${t}</span>`).join('');
