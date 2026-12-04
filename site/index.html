@@ -433,19 +433,19 @@ td.star-c,th.star-c{width:1%; text-align:center; padding-left:12px; padding-righ
 .mkt .kk{font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:var(--faint); font-weight:600; display:flex; align-items:center; gap:7px}
 .mkt .vv{font-size:28px; font-weight:600; margin:6px 0 2px} .mkt .ss{font-size:12.5px; color:var(--muted)}
 /* Market Stats — stat tiles with hover explainer + regime bands */
-.msec{font-family:"Archivo",sans-serif; font-size:17px; font-weight:700; margin:26px 0 10px; display:flex; align-items:center; gap:9px; padding-left:11px; border-left:3px solid var(--accent)}
-.msec .msi{width:19px; height:19px; flex:0 0 auto; color:var(--accent)}
-.mrow{display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:12px}
-.mtile{position:relative; border:1px solid var(--line); border-radius:14px; background:var(--surface); box-shadow:var(--shadow); padding:15px 17px; outline:none; transition:border-color .15s, box-shadow .15s}
+.msec{font-family:"Archivo",sans-serif; font-size:13px; font-weight:700; letter-spacing:.09em; text-transform:uppercase; color:var(--muted); margin:34px 0 14px; padding-bottom:9px; border-bottom:1px solid var(--line); display:flex; align-items:center; gap:9px}
+.msec .msi{width:20px; height:20px; flex:0 0 auto; color:var(--accent)} .msec .msi svg{width:100%; height:100%; display:block}
+.mrow{display:grid; grid-template-columns:repeat(auto-fill,minmax(164px,1fr)); gap:14px}
+.mtile{position:relative; border:1px solid var(--line); border-radius:14px; background:var(--surface); box-shadow:var(--shadow); padding:16px 17px; min-height:104px; display:flex; flex-direction:column; outline:none; transition:border-color .15s, box-shadow .15s}
 .mtile:hover,.mtile:focus-within{border-color:var(--accent); box-shadow:var(--glow); z-index:30}
 .mtile.t-good{border-left:3px solid var(--good)} .mtile.t-warn{border-left:3px solid var(--warn)} .mtile.t-bad{border-left:3px solid var(--bad)}
 .mtile .ml{display:flex; align-items:center; gap:6px; font-size:12.5px; letter-spacing:.04em; text-transform:uppercase; color:var(--muted); font-weight:600}
-.mtile .ml .mli{width:14px; height:14px; flex:0 0 auto}   /* stat-tile glyph — inherits the label's muted colour */
-.fflink{font-size:inherit; font-weight:600; color:var(--accent); text-decoration:none; white-space:nowrap}   /* match the section heading size */
+.mtile .ml .mli{display:inline-flex; width:18px; height:18px; flex:0 0 auto; color:var(--accent)} .mtile .ml .mli svg{width:100%; height:100%; display:block}   /* accent tile glyph — stands out from the muted label */
+.fflink{font-size:inherit; font-weight:600; color:var(--accent); text-decoration:none; white-space:nowrap; text-transform:none; letter-spacing:0}   /* normal-case link inside the uppercase heading */
 .fflink:hover{text-decoration:underline}
 .mtile .ml::after{content:'?'; margin-left:auto; width:16px; height:16px; border-radius:50%; border:1px solid var(--faint); color:var(--faint); font-size:10px; font-weight:700; display:inline-flex; align-items:center; justify-content:center}
 .mtile:hover .ml::after,.mtile:focus-within .ml::after{border-color:var(--accent); color:var(--accent)}
-.mtile .mv{font-size:29px; font-weight:700; margin-top:6px} .mtile .ms{font-size:13px; color:var(--muted); margin-top:3px}
+.mtile .mv{font-size:28px; font-weight:700; margin-top:8px; line-height:1} .mtile .ms{font-size:12.5px; color:var(--muted); margin-top:auto; padding-top:6px}
 .mtip{position:absolute; left:0; top:100%; margin-top:8px; z-index:60; width:min(300px,82vw); display:none; background:var(--surface); border:1px solid var(--accent); border-radius:12px; box-shadow:var(--glow); padding:13px 15px; font-size:13px; line-height:1.55; color:var(--text); text-transform:none; letter-spacing:0; font-weight:400}
 @media (hover:hover){.mtile:not(.oi-shut):hover .mtip,.mtile:not(.oi-shut):focus-within .mtip{display:block}}
 .mtile.oi-open .mtip{display:block}
@@ -1101,7 +1101,7 @@ let MKT_MED=false;
 function mtile(label,value,sub,desc,bands,tone,icon){
   const b=bands?`<table class="mbands">${bands.map(x=>`<tr><td>${x[0]}</td><td>${x[1]}</td></tr>`).join('')}</table>`:'';
   const tc=tone?` style="color:var(--${tone})"`:'';
-  const ic=(icon&&_TI[icon])?`<svg class="mli" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">${_TI[icon]}</svg>`:'';
+  const ic=(icon&&_TI[icon])?`<span class="mli" aria-hidden="true">${_TI[icon]}</span>`:'';
   return `<div class="mtile${tone?' t-'+tone:''}" tabindex="0"><div class="ml">${ic}${label}</div><div class="mv mono"${tc}>${value}</div>${sub?`<div class="ms">${sub}</div>`:''}
     <div class="mtip"><div class="mtip-d">${desc}</div>${b}</div></div>`;
 }
@@ -1159,18 +1159,24 @@ const _MSI={
 };
 // Market-Holidays section gets its own glyph (a calendar-x), instead of reusing the plain calendar.
 _MSI.hol='<path d="M208,32H184V24a8,8,0,0,0-16,0v8H88V24a8,8,0,0,0-16,0v8H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM72,48v8a8,8,0,0,0,16,0V48h80v8a8,8,0,0,0,16,0V48h24V80H48V48ZM208,208H48V96H208V208Zm-50.34-74.34L139.31,152l18.35,18.34a8,8,0,0,1-11.32,11.32L128,163.31l-18.34,18.35a8,8,0,0,1-11.32-11.32L116.69,152,98.34,133.66a8,8,0,0,1,11.32-11.32L128,140.69l18.34-18.35a8,8,0,0,1,11.32,11.32Z"/>';
-// Per-tile glyphs (Phosphor regular, 256 viewBox) — shown before the label on the four vol/rate tiles.
+// Per-tile glyphs — full SVGs (each keeps its own viewBox), rendered at accent colour before the tile
+// label. Hand-picked per metric so every tile is identifiable at a glance.
 const _TI={
-  bank:'<path d="M24,104H48v64H32a8,8,0,0,0,0,16H224a8,8,0,0,0,0-16H208V104h24a8,8,0,0,0,4.19-14.81l-104-64a8,8,0,0,0-8.38,0l-104,64A8,8,0,0,0,24,104Zm40,0H96v64H64Zm80,0v64H112V104Zm48,64H160V104h32ZM128,41.39,203.74,88H52.26ZM248,208a8,8,0,0,1-8,8H16a8,8,0,0,1,0-16H240A8,8,0,0,1,248,208Z"/>',
-  pulse:'<path d="M240,128a8,8,0,0,1-8,8H204.94l-37.78,75.58A8,8,0,0,1,160,216h-.4a8,8,0,0,1-7.08-5.14L95.35,60.76,63.28,131.31A8,8,0,0,1,56,136H24a8,8,0,0,1,0-16H50.85L88.72,36.69a8,8,0,0,1,14.76.46l57.51,151,31.85-63.71A8,8,0,0,1,200,120h32A8,8,0,0,1,240,128Z"/>',
-  goldbar:'<path d="M168,56H88a16,16,0,0,0-15.1,10.7l-32,92A16,16,0,0,0,56,180H200a16,16,0,0,0,15.1-21.3l-32-92A16,16,0,0,0,168,56Zm0,16,24.3,70H63.7L88,72Z"/>',
-  drop:'<path d="M174,47.75a254.19,254.19,0,0,0-41.45-38.3,8,8,0,0,0-9.18,0A254.19,254.19,0,0,0,82,47.75C54.51,79.32,40,112.6,40,144a88,88,0,0,0,176,0C216,112.6,201.49,79.32,174,47.75ZM128,216a72.08,72.08,0,0,1-72-72c0-57.23,55.47-105,72-118,16.53,13,72,60.75,72,118A72.08,72.08,0,0,1,128,216Zm55.89-62.66a57.6,57.6,0,0,1-46.56,46.55A8.75,8.75,0,0,1,136,200a8,8,0,0,1-1.32-15.89c16.57-2.79,30.63-16.85,33.44-33.45a8,8,0,0,1,15.78,2.68Z"/>'
+  treasury:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="square" stroke-miterlimit="2" stroke-width="1.5" d="m3.6 8.47l7.55-4.69l.85-.53l.85.53l7.55 4.69l.85.53H2.75zM4.75 12v6.5m14.5-6.5v6.5M2.75 21h18.5M8.5 12h7v6h-7zm0 3h7"/></svg>',
+  rate:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><circle cx="12" cy="12" r="9.25"/><circle cx="9.25" cy="9.25" r="1.5"/><circle cx="14.75" cy="14.75" r="1.5"/><path d="m15.5 8.5l-7 7"/></g></svg>',
+  tag:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path d="m6.85 6.6l4.4-3.6a1.2 1.2 0 0 1 1.5 0l4.4 3.6a2 2 0 0 1 .6 1.43v11.22a2 2 0 0 1-2 2h-7.5a2 2 0 0 1-2-2V8.03a2 2 0 0 1 .6-1.43"/><circle cx="12" cy="7.75" r="1.5"/><path d="M9.25 12.75h5.5m-5.5 3.5h3.5"/></g></svg>',
+  fin:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="M8.692 12.266V6.692h1.616v5.574l-.808-.824zm4.347 2.23V2.692h1.615v10.189zM4.307 16.64v-5.947h1.615v4.331zm-.116 3.911l5.297-5.296l3.55 3.05l6.753-6.754H17.5v-1h4v4h-1v-2.292l-7.438 7.438l-3.55-3.05l-3.904 3.904z"/></svg>',
+  vol:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M2.5 13L5 7l3 11l3-13l3 14l3-11l2 6l2.5-2"/></svg>',
+  oil:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><g fill="none"><path fill="currentColor" d="M13.36 11.04a1.36 1.36 0 0 1-2.72 0c0-.5.62-1.3 1.02-1.75c.18-.21.5-.21.68 0c.4.46 1.02 1.24 1.02 1.75m-8.58 2.58l7.22 1.1l7.01-1.1v7.3L12 22.57l-7.22-1.65z" opacity=".2"/><ellipse cx="12" cy="4.26" fill="currentColor" opacity=".2" rx="8.12" ry="2.5"/><ellipse cx="12" cy="4.26" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" rx="8.12" ry="2.5"/><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20.12 12.48c0 1.54-3.64 2.78-8.12 2.78s-8.12-1.24-8.12-2.78m16.24 7.05c0 1.53-3.64 2.78-8.12 2.78s-8.12-1.25-8.12-2.78m.9-13.88v14.99M19.01 5.65v14.99"/><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M13.64 11.32a1.64 1.64 0 1 1-3.28 0c0-.5.52-1.25.97-1.8c.29-.36.43-.53.67-.53s.38.17.67.52c.45.56.97 1.3.97 1.8"/></g></svg>',
+  gold:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><path fill="currentColor" d="M18 32.75c.474 0 .907.268 1.118.691l4 8A1.25 1.25 0 0 1 22 43.25H4a1.25 1.25 0 0 1-1.118-1.809l4-8A1.25 1.25 0 0 1 8 32.75zm-11.978 8h13.956l-2.75-5.5H8.772zm33.978-8c.474 0 .906.268 1.118.691l4 8A1.25 1.25 0 0 1 44 43.25H26a1.25 1.25 0 0 1-1.118-1.809l4-8A1.25 1.25 0 0 1 30 32.75zm-11.977 8h13.955l-2.75-5.5h-8.455zm.977-20c.474 0 .907.268 1.118.691l4 8A1.25 1.25 0 0 1 33 31.25H15a1.25 1.25 0 0 1-1.118-1.809l4-8A1.25 1.25 0 0 1 19 20.75zm-11.977 8h13.955l-2.75-5.5h-8.455z"/></svg>'
 };
 // Build the ForexFactory calendar URL for TODAY at CLICK time (viewer's local date), never cached — so a
 // page left open overnight still opens the current day. Format: ?day=dec4.2026 (lower 3-letter month,
 // no leading-zero day, 4-digit year). Our feed carries the forecast; FF shows the actual released number.
 function ffCalUrl(){const d=new Date();const m=d.toLocaleString('en-US',{month:'short'}).toLowerCase();return 'https://www.forexfactory.com/calendar?day='+m+d.getDate()+'.'+d.getFullYear();}
-function msec(key,text){return `<div class="msec"><svg class="msi" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">${_MSI[key]||_MSI.cal}</svg>${text}</div>`;}
+function msec(text){return `<div class="msec">${text}</div>`;}
+// Small inline glyph for the two calendar bands (the only section headers that keep an icon).
+function msi(path){return `<svg class="msi" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">${path}</svg>`;}
 function holidaysTable(rows){
   rows=rows||[];
   if(!rows.length) return '<div class="empty">Holiday calendar unavailable.</div>';
@@ -1194,21 +1200,21 @@ function renderMarket(){
   const band=(v,lo,hi)=>v==null?'':v>=hi?'bad':v>=lo?'warn':'good';   // higher = worse (vol indices)
   const peTone=v=>v==null?'':v>24?'bad':v>19?'warn':'good';           // richer P/E = thinner cushion
   const rates=[
-    mtile('Fed funds',(ms.fed_target_low!=null&&ms.fed_target_high!=null)?ms.fed_target_low.toFixed(2)+'–'+ms.fed_target_high.toFixed(2)+'%':(ms.fed_funds!=null?ms.fed_funds.toFixed(2)+'%':'—'),(ms.fed_funds!=null?'target · eff '+ms.fed_funds.toFixed(2)+'%':'target range'),"The Fed's policy target range — the floor under all other rates; updates on the FOMC decision day. Subtitle shows the effective rate (DFF), which lags a hike 1–2 days. Hiking = tightening (headwind for stocks, vol up); cutting = easing."),
-    mtile('2Y Treasury',ycMap['2Y']!=null?ycMap['2Y'].toFixed(2)+'%':'—','short end',"Tracks where the market expects the Fed to be in ~2 years."),
-    mtile('10Y Treasury',ycMap['10Y']!=null?ycMap['10Y'].toFixed(2)+'%':'—','benchmark',"The benchmark long rate — growth & inflation expectations, and the discount rate equities are valued against. A rising 10Y pressures high-multiple stocks."),
-    mtile('30Y Treasury',ycMap['30Y']!=null?ycMap['30Y'].toFixed(2)+'%':'—','long end',"The long bond — 30-year borrowing cost. Driven more by long-run inflation and term premium than by Fed policy. When the 30Y sells off faster than the short end (a 'bear steepener'), the market is demanding more to hold duration — usually on fiscal or inflation worries."),
-    mtile('MOVE',ms.move!=null?ms.move.toFixed(0):'—',(ms.move_chg!=null?((ms.move_chg>=0?'+':'')+ms.move_chg):'')+' · Treasury vol',"The MOVE index — the bond market's VIX: ICE BofA's yield-curve-weighted implied vol of US Treasuries. Rising MOVE = rate uncertainty and stress, which leaks into equities and option pricing. Bands per market convention (Schwab / Russell Investments): calm <80, normal 80–120, elevated 120–150, stress >150 (record ~217 in Oct 2008; ~200 at the Mar-2023 SVB shock).",[['<80','Calm'],['80–120','Normal'],['120–150','Elevated'],['>150','Stress']],band(ms.move,120,150),'bank')
+    mtile('Fed funds',(ms.fed_target_low!=null&&ms.fed_target_high!=null)?ms.fed_target_low.toFixed(2)+'–'+ms.fed_target_high.toFixed(2)+'%':(ms.fed_funds!=null?ms.fed_funds.toFixed(2)+'%':'—'),(ms.fed_funds!=null?'target · eff '+ms.fed_funds.toFixed(2)+'%':'target range'),"The Fed's policy target range — the floor under all other rates; updates on the FOMC decision day. Subtitle shows the effective rate (DFF), which lags a hike 1–2 days. Hiking = tightening (headwind for stocks, vol up); cutting = easing.",null,null,'rate'),
+    mtile('2Y Treasury',ycMap['2Y']!=null?ycMap['2Y'].toFixed(2)+'%':'—','short end',"Tracks where the market expects the Fed to be in ~2 years.",null,null,'treasury'),
+    mtile('10Y Treasury',ycMap['10Y']!=null?ycMap['10Y'].toFixed(2)+'%':'—','benchmark',"The benchmark long rate — growth & inflation expectations, and the discount rate equities are valued against. A rising 10Y pressures high-multiple stocks.",null,null,'treasury'),
+    mtile('30Y Treasury',ycMap['30Y']!=null?ycMap['30Y'].toFixed(2)+'%':'—','long end',"The long bond — 30-year borrowing cost. Driven more by long-run inflation and term premium than by Fed policy. When the 30Y sells off faster than the short end (a 'bear steepener'), the market is demanding more to hold duration — usually on fiscal or inflation worries.",null,null,'treasury'),
+    mtile('MOVE',ms.move!=null?ms.move.toFixed(0):'—',(ms.move_chg!=null?((ms.move_chg>=0?'+':'')+ms.move_chg):'')+' · Treasury vol',"The MOVE index — the bond market's VIX: ICE BofA's yield-curve-weighted implied vol of US Treasuries. Rising MOVE = rate uncertainty and stress, which leaks into equities and option pricing. Bands per market convention (Schwab / Russell Investments): calm <80, normal 80–120, elevated 120–150, stress >150 (record ~217 in Oct 2008; ~200 at the Mar-2023 SVB shock).",[['<80','Calm'],['80–120','Normal'],['120–150','Elevated'],['>150','Stress']],band(ms.move,120,150),'treasury')
   ].join('');
   const val=[
-    mtile('S&P 500 P/E',ms.pe_trailing!=null?ms.pe_trailing.toFixed(1):'—','trailing',"Price ÷ trailing 12-month S&P earnings (via SPY) — the market's valuation. Long-run average ~16–17; a richer market leaves a CSP seller less cushion if assigned.",[['≲16','Cheap / fair'],['17–19','Above average'],['20–24','Rich'],['≥25','Very rich — stretched']]),
-    mtile('S&P 500 P/E',ms.pe_forward!=null?ms.pe_forward.toFixed(1):'—','forward',"Price ÷ next-12-month EXPECTED (consensus) earnings — usually lower than trailing when earnings are set to grow."+(ms.pe_forward_src?' Source: '+ms.pe_forward_src+'.':''),[['≲15','Cheap'],['15–18','Fair'],['18–21','Above average'],['≥21','Rich']]),
-    mtile('S&P realized vol',ms.spy_realized!=null?ms.spy_realized.toFixed(1)+'%':'—','20-day, annualized',"What the S&P ACTUALLY moved over the last 20 trading days, annualized (close-to-close). Same units as the VIX — a % of price per year."),
-    mtile('VRP',ms.vrp!=null?((ms.vrp>=0?'+':'')+ms.vrp.toFixed(1)+' pts'):'—','VIX − realized',"Variance Risk Premium — implied (VIX) minus realized vol, in volatility points (percentage points of annualized vol). Positive = options price in more movement than the S&P delivers; that extra is the edge you pocket selling premium. Negative = you'd be underpaid — don't sell.",null,ms.vrp==null?'':(ms.vrp>=0?'good':'bad'),'pulse')
+    mtile('S&P 500 P/E',ms.pe_trailing!=null?ms.pe_trailing.toFixed(1):'—','trailing',"Price ÷ trailing 12-month S&P earnings (via SPY) — the market's valuation. Long-run average ~16–17; a richer market leaves a CSP seller less cushion if assigned.",[['≲16','Cheap / fair'],['17–19','Above average'],['20–24','Rich'],['≥25','Very rich — stretched']],null,'tag'),
+    mtile('S&P 500 P/E',ms.pe_forward!=null?ms.pe_forward.toFixed(1):'—','forward',"Price ÷ next-12-month EXPECTED (consensus) earnings — usually lower than trailing when earnings are set to grow."+(ms.pe_forward_src?' Source: '+ms.pe_forward_src+'.':''),[['≲15','Cheap'],['15–18','Fair'],['18–21','Above average'],['≥21','Rich']],null,'tag'),
+    mtile('S&P realized vol',ms.spy_realized!=null?ms.spy_realized.toFixed(1)+'%':'—','20-day, annualized',"What the S&P ACTUALLY moved over the last 20 trading days, annualized (close-to-close). Same units as the VIX — a % of price per year.",null,null,'fin'),
+    mtile('VRP',ms.vrp!=null?((ms.vrp>=0?'+':'')+ms.vrp.toFixed(1)+' pts'):'—','VIX − realized',"Variance Risk Premium — implied (VIX) minus realized vol, in volatility points (percentage points of annualized vol). Positive = options price in more movement than the S&P delivers; that extra is the edge you pocket selling premium. Negative = you'd be underpaid — don't sell.",null,ms.vrp==null?'':(ms.vrp>=0?'good':'bad'),'vol')
   ].join('');
   const vol=[
-    mtile('OVX',ms.ovx!=null?ms.ovx.toFixed(1):'—',ms.ovx_chg!=null?((ms.ovx_chg>=0?'+':'')+ms.ovx_chg):'',"CBOE Crude Oil Volatility Index (OVX) — 30-day implied vol on USO (WTI) options, VIX methodology. Spikes hard on supply shocks (2020 negative oil, 2022 invasion). Bands: normal ~25–35; >50 is exceptionally high (per market convention / SpotGamma). Watch it if energy names are on your watchlist.",[['<25','Calm'],['25–35','Normal'],['35–50','Elevated'],['>50','Extreme — supply shock']],band(ms.ovx,35,50),'drop'),
-    mtile('GVZ',ms.gvz!=null?ms.gvz.toFixed(1):'—',ms.gvz_chg!=null?((ms.gvz_chg>=0?'+':'')+ms.gvz_chg):'',"CBOE Gold Volatility Index (GVZ) — 30-day implied vol on GLD options, VIX methodology. A GVZ spike means your GLD option premium just got richer — and usually signals something macro breaking. Bands: gold vol typically sits in the teens (calm/normal); the low-20s are elevated and 30+ is stress/flight-to-safety (per CBOE data / market convention).",[['<14','Calm'],['14–20','Normal'],['20–30','Elevated'],['>30','Extreme — flight to safety']],band(ms.gvz,20,30),'goldbar')
+    mtile('OVX',ms.ovx!=null?ms.ovx.toFixed(1):'—',ms.ovx_chg!=null?((ms.ovx_chg>=0?'+':'')+ms.ovx_chg):'',"CBOE Crude Oil Volatility Index (OVX) — 30-day implied vol on USO (WTI) options, VIX methodology. Spikes hard on supply shocks (2020 negative oil, 2022 invasion). Bands: normal ~25–35; >50 is exceptionally high (per market convention / SpotGamma). Watch it if energy names are on your watchlist.",[['<25','Calm'],['25–35','Normal'],['35–50','Elevated'],['>50','Extreme — supply shock']],band(ms.ovx,35,50),'oil'),
+    mtile('GVZ',ms.gvz!=null?ms.gvz.toFixed(1):'—',ms.gvz_chg!=null?((ms.gvz_chg>=0?'+':'')+ms.gvz_chg):'',"CBOE Gold Volatility Index (GVZ) — 30-day implied vol on GLD options, VIX methodology. A GVZ spike means your GLD option premium just got richer — and usually signals something macro breaking. Bands: gold vol typically sits in the teens (calm/normal); the low-20s are elevated and 30+ is stress/flight-to-safety (per CBOE data / market convention).",[['<14','Calm'],['14–20','Normal'],['20–30','Elevated'],['>30','Extreme — flight to safety']],band(ms.gvz,20,30),'gold')
   ].join('');
   // VIX lives on Overview (the sentiment dials); here it just sets the current regime row.
   const vix=ms.vix, vzone=vix==null?'':vix<15?'Low':vix<20?'Normal':vix<=30?'Elevated':'Fear';
@@ -1222,11 +1228,11 @@ function renderMarket(){
     +rrows.map(r=>`<tr class="${r[5]?'reg-'+r[5]:''}${r[1]===vzone?' reg-on':''}"><td class="mono">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td></tr>`).join('')
     +`</tbody></table></div>`;
   host.innerHTML=`
-    ${msec('rates','Rates &amp; the Yield Curve')}<div class="mrow">${rates}</div>${yieldCurveSvg(yc,spread!=null&&spread<0)}
-    ${msec('val',"Valuation &amp; the Seller's Edge")}<div class="mrow">${val}</div>
-    ${msec('vol','Volatility Regime')}<div class="mrow">${vol}</div>${regime}
-    ${msec('cal','<span class="calhd">Upcoming — Economic Calendar <a class="fflink" href="https://www.forexfactory.com/calendar" target="_blank" rel="noopener" onclick="this.href=ffCalUrl()" title="Opens the ForexFactory calendar for today — the actual released numbers (our feed shows the forecast only).">(Results&nbsp;&#8599;)</a></span>')}${calendarTable(ms.calendar)}
-    ${msec('hol','Market Holidays')}${holidaysTable(DATA.market_holidays)}`;
+    ${msec('Rates &amp; the Yield Curve')}<div class="mrow">${rates}</div>${yieldCurveSvg(yc,spread!=null&&spread<0)}
+    ${msec("Valuation &amp; the Seller's Edge")}<div class="mrow">${val}</div>
+    ${msec('Volatility Regime')}<div class="mrow">${vol}</div>${regime}
+    ${msec(msi(_MSI.cal)+'<span class="calhd">Upcoming — Economic Calendar <a class="fflink" href="https://www.forexfactory.com/calendar" target="_blank" rel="noopener" onclick="this.href=ffCalUrl()" title="Opens the ForexFactory calendar for today — the actual released numbers (our feed shows the forecast only).">(Results&nbsp;&#8599;)</a></span>')}${calendarTable(ms.calendar)}
+    ${msec(msi(_MSI.hol)+'Market Holidays')}${holidaysTable(DATA.market_holidays)}`;
 }
 
 /* ---------- signals: ready CSP/CC ---------- */
