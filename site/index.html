@@ -472,7 +472,7 @@ td.star-c,th.star-c{width:1%; text-align:center; padding-left:12px; padding-righ
 .cal th{text-align:left; padding:11px 14px; font-size:10.5px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); font-weight:600; white-space:nowrap; border-bottom:1px solid var(--line)}
 .cal td{padding:11px 14px; border-top:1px solid var(--line-soft); white-space:nowrap} .cal tbody tr:first-child td{border-top:0}
 .hol-closed{color:var(--bad); font-weight:600} .hol-early{color:var(--warn); font-weight:600}
-.cchip{font-size:10px; font-weight:700; padding:2px 7px; border-radius:5px; white-space:nowrap}
+.curchip{font-size:10px; font-weight:700; padding:2px 7px; border-radius:5px; white-space:nowrap}   /* calendar currency chip (distinct from the ticker .cchip) */
 .cc-USD{background:color-mix(in srgb,#3b82f6 18%,transparent); color:#3b82f6}
 .cc-EUR{background:color-mix(in srgb,var(--cc) 20%,transparent); color:var(--cc)}
 .cc-CAD{background:color-mix(in srgb,var(--good) 18%,transparent); color:var(--good)}
@@ -1145,7 +1145,7 @@ function calendarTable(events){
   if(!evs.length) return toggle+'<div class="empty">No more high-impact US / Euro-area / Canada events scheduled this week — next week\'s calendar loads over the weekend.</div>';
   const rows=evs.map(({d,e})=>`<tr><td>${d?d.toLocaleDateString('en-US',{...tz,weekday:'short',day:'2-digit'}):'—'}</td>
     <td class="mono">${d?d.toLocaleTimeString('en-US',{...tz,hour:'2-digit',minute:'2-digit'}):''}</td>
-    <td><span class="cchip cc-${e.country||''}">${e.country||''}</span></td><td>${e.impact==='High'?'🔴':'🟠'}</td><td>${e.title||''}</td>
+    <td><span class="curchip cc-${e.country||''}">${e.country||''}</span></td><td>${e.impact==='High'?'🔴':'🟠'}</td><td>${e.title||''}</td>
     <td class="mono">${e.forecast||'—'}</td><td class="mono">${e.previous||'—'}</td></tr>`).join('');
   return toggle+`<div class="tablewrap"><table class="cal"><thead><tr><th class="l">Day</th><th class="l">Time</th><th class="l">Cur</th><th class="l">Impact</th><th class="l">Event</th><th class="l">Forecast</th><th class="l">Previous</th></tr></thead><tbody>${rows}</tbody></table></div>
     <div class="fxdd-cap">US / Euro-area / Canada only. Times US Eastern (via ForexFactory). 🔴 high · 🟠 medium impact.</div>`;
