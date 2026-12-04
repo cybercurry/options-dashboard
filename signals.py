@@ -674,15 +674,15 @@ def _leg_gates(s, iv_ratio):
         {"l": "OI %d" % oi,             "s": "ok" if oi >= P["min_oi"] else "no"},
         {"l": "bid/ask %.0f%%" % (spr or 0), "s": "ok" if (spr is not None and spr <= P["max_spread_pct"] * 100) else "no"},
         {"l": "earnings",               "s": "no" if s.get("earnings_soon") else ("warn" if s.get("earnings_in_window") else "ok")},
-        {"l": ("median %d/3" % msc) if msc is not None else "median",
-         "s": "ok" if (msc is not None and msc >= 2) else "warn"},
     ]
-    # Timing is the graded QUALITY gate (IV richness is already baked into its points, so IV is
-    # not a separate gate). It never reds the light any more — FULL (≥8) → green · else amber.
-    if ts is None:
-        g.append({"l": "timing", "s": "warn"})
+    # Entry score = the timing points + the §2 median placement (0–3), rolled into one 0–15 number
+    # (same idea as the LEAP entry score). The single graded quality gate; it never reds the light —
+    # FULL (≥10/15) → green · else amber. The full breakdown lives in the Rules tab.
+    es = s.get("entry_score")
+    if es is None:
+        g.append({"l": "entry", "s": "warn"})
     else:
-        g.append({"l": "timing %d/12" % ts, "s": "ok" if ts >= 8 else "warn"})
+        g.append({"l": "entry %d/15" % es, "s": "ok" if es >= 10 else "warn"})
     return g
 
 
@@ -709,21 +709,18 @@ def _leg_verdict(s):
             return "avoid", why
     # Layer 2 — the survivors are all tradeable; green only for a clean, well-timed setup on the
     # right side of the median, everything else is 'analyze' (amber) — never red.
-    mo = s.get("median_ok")
-    ts = s.get("timing_score")
-    is_cc = s.get("strategy") == "CC"
+    es = s.get("entry_score")
     d_ok = P["delta_lo"] <= d <= P["delta_hi"]
     dte_ok = P["dte_lo"] <= dte <= P["dte_hi"]
-    if ts is None or (mo is None and not is_cc):
+    if es is None:
         return "caution", "setup unconfirmed"
-    green_side = True if is_cc else bool(mo)    # CC income-first: median is a strike bonus, not a gate
-    if ts >= 8 and green_side and d_ok and dte_ok:
-        return "go", "setup %d/12" % ts
-    if not is_cc and not mo:
-        return "caution", "wrong side of median — analyze"
-    if ts < 4:
-        return "caution", "no setup yet (%d/12) — analyze" % ts
-    return "caution", "setup %d/12 — analyze" % ts
+    # Green: a strong, well-placed entry. Median placement is folded into the 0–15 entry score, so a
+    # leg on the wrong side of the median simply can't score high enough to green — no separate gate.
+    if es >= 10 and d_ok and dte_ok:
+        return "go", "entry %d/15" % es
+    if es < 5:
+        return "caution", "no setup yet (%d/15) — analyze" % es
+    return "caution", "entry %d/15 — analyze" % es
 
 
 def scan_ticker(ticker):
@@ -780,6 +777,8 @@ def scan_ticker(ticker):
                 if ind.get("ok"):
                     lbl, sc, rs = _timing(ind, iv_ratio, "csp")
                     s["timing_label"], s["timing_score"], s["timing_reasons"] = lbl, sc, rs
+                s["entry_score"] = (s["timing_score"] + (_msc or 0)) if s.get("timing_score") is not None else None
+                s["entry_max"] = 15
                 s["earnings_date"] = edate.isoformat() if edate else None
                 s["gates"] = _leg_gates(s, iv_ratio)
                 s["verdict"], s["verdict_why"] = _leg_verdict(s)
@@ -798,6 +797,8 @@ def scan_ticker(ticker):
                 if ind.get("ok"):
                     lbl, sc, rs = _timing(ind, iv_ratio, "cc")
                     s["timing_label"], s["timing_score"], s["timing_reasons"] = lbl, sc, rs
+                s["entry_score"] = (s["timing_score"] + (_msc or 0)) if s.get("timing_score") is not None else None
+                s["entry_max"] = 15
                 s["earnings_date"] = edate.isoformat() if edate else None
                 s["gates"] = _leg_gates(s, iv_ratio)
                 s["verdict"], s["verdict_why"] = _leg_verdict(s)
@@ -808,11 +809,11 @@ def scan_ticker(ticker):
 
 
 def _shortlist(signals):
-    """Diversified shortlist: qualified (median_ok) CSPs, ranked by premium %, spread across
-    sectors (≤ max_per_sector) and one per ticker."""
-    cands = [s for s in signals if s["strategy"] == "CSP" and s.get("median_ok")
-             and s.get("qualifies", True)]
-    cands.sort(key=lambda s: (s["premium_pct"], s.get("pop") or 0), reverse=True)
+    """Diversified shortlist: qualifying CSPs ranked by ENTRY SCORE (median placement is folded in),
+    then premium %, spread across sectors (≤ max_per_sector) and one per ticker."""
+    cands = [s for s in signals if s["strategy"] == "CSP" and s.get("qualifies", True)
+             and (s.get("entry_score") or 0) >= 8]
+    cands.sort(key=lambda s: (s.get("entry_score") or 0, s["premium_pct"]), reverse=True)
     picked, per_sector, seen = [], {}, set()
     for s in cands:
         sec = s.get("sector") or "—"

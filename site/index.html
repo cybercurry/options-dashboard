@@ -639,8 +639,8 @@ th.thelp:hover{color:var(--text)} th.thelp:hover .thi{border-color:var(--accent)
     </div>
 
     <div class="rules-sec">
-      <h2>3 · Entry timing — when to write / sell</h2>
-      <p>Two different jobs, so two ladders. <b>CSP</b> is an <b>entry</b> — catch a bounce off a bottom to get assigned cheap. <b>CC</b> is <b>income</b> — write calls on shares you already hold, so it should fire whenever the premium is worth it and the stock won't run away, not only at rare tops. Both score <b>0–12</b> and drive the light in §5 (a low timing score never reds a leg on its own — see §5).</p>
+      <h2>3 · Entry score (0–15) — when to enter</h2>
+      <p>Every leg carries one <b>Entry score</b> = the timing points below (<b>0–12</b>) <b>+</b> the §2 median placement (<b>0–3</b>) = <b>0–15</b> (same idea as the LEAP entry score). Two jobs, two ladders: <b>CSP</b> is an <b>entry</b> — catch a bounce off a bottom to get assigned cheap; <b>CC</b> is <b>income</b> — write calls on shares you hold whenever the premium is worth it and the stock won't run away. The Entry score drives the light in §5; it never reds a leg on its own.</p>
 
       <h3 style="font-family:'Archivo',sans-serif;font-size:14px;margin:16px 0 6px;color:var(--muted)">CC — write income (on shares you hold)</h3>
       <table class="rtable"><thead><tr><th>Block</th><th>Pts</th><th>Trigger</th></tr></thead><tbody>
@@ -657,7 +657,7 @@ th.thelp:hover{color:var(--text)} th.thelp:hover .thi{border-color:var(--accent)
         <tr><td class="mono">+1</td><td>%B ≥ 0.70 (stretched)</td></tr>
         <tr><td><b>D · Strike</b></td><td class="mono">+1</td><td>%B ≥ 0.50 — writing at/above the median</td></tr>
       </tbody></table>
-      <p class="rnote">Max 12. Income-first: fat premium on a stock that isn't running up scores well <b>even with no overbought top</b> — because that's exactly when you hold assigned shares and want the income. The median is a <b>strike bonus</b> (D), not a gate. <b>Note:</b> this app is anonymous — it can't know your cost basis, so it never checks "above <i>my</i> basis" (that lives in the private tracker); it only reads whether now is a reasonable moment to write.</p>
+      <p class="rnote">Max 12 here <b>+ 0–3 median placement (§2) = the 0–15 Entry score</b>. Income-first: fat premium on a stock that isn't running up scores well <b>even with no overbought top</b> — because that's exactly when you hold assigned shares and want the income. For a CC the median placement rewards writing into strength (above the midline). <b>Note:</b> this app is anonymous — it can't know your cost basis, so it never checks "above <i>my</i> basis" (that lives in the private tracker); it only reads whether now is a reasonable moment to write.</p>
 
       <h3 style="font-family:'Archivo',sans-serif;font-size:14px;margin:18px 0 6px;color:var(--muted)">CSP — fade a bottom (enter cheap)</h3>
       <table class="rtable"><thead><tr><th>Signal</th><th>Pts</th><th>Trigger</th></tr></thead><tbody>
@@ -675,7 +675,7 @@ th.thelp:hover{color:var(--text)} th.thelp:hover .thi{border-color:var(--accent)
         <tr><td class="mono">+1</td><td>IV ≥ 1.00 × HV</td></tr>
         <tr><td><b>Veto</b></td><td class="mono">−4</td><td>still walking the lower band with no bounce (breakdown)</td></tr>
       </tbody></table>
-      <p class="rnote">Max 12. CSP wants price on the <b>below-median</b> side (§2) for a green — you're entering into weakness. The veto only fires on a genuine breakdown that hasn't turned up.</p>
+      <p class="rnote">Max 12 here <b>+ 0–3 median placement (§2) = the 0–15 Entry score</b>. CSP wants price on the <b>below-median</b> side (§2) — you're entering into weakness — which is where most of its median points come from. The veto only fires on a genuine breakdown that hasn't turned up.</p>
     </div>
 
     <div class="rules-sec">
@@ -698,10 +698,10 @@ th.thelp:hover{color:var(--text)} th.thelp:hover .thi{border-color:var(--accent)
       <p>Every suggestion carries <b>one colour</b> — a scorecard rollup of the rules above, not a single gate. It's information for your own decision, <b>not a command</b>: amber means <b>analyze</b>.</p>
       <table class="rtable"><thead><tr><th>Light</th><th>CSP / CC</th><th>LEAP</th></tr></thead><tbody>
         <tr><td><span class="ltlight lt-go"><span class="ltdot"></span>STRONG</span></td>
-            <td>tradeable <b>and</b> a full setup — right side of median, in-fit, score ≥ 8 (§3)</td>
+            <td>tradeable <b>and</b> a full setup — in-fit, <b>Entry ≥ 10/15</b> (§3)</td>
             <td>qualifies (§4) <b>and</b> entry score ≥ 11/16</td></tr>
         <tr><td><span class="ltlight lt-caution"><span class="ltdot"></span>ANALYZE</span></td>
-            <td>tradeable, but the setup is partial — wrong side of median, or timing &lt; 8 — your call</td>
+            <td>tradeable, but the setup is partial — <b>Entry &lt; 10/15</b> (wrong side of median or weak timing) — your call</td>
             <td>qualifies, entry score 7–10/16 — your call</td></tr>
         <tr><td><span class="ltlight lt-avoid"><span class="ltdot"></span>BLOCKED</span></td>
             <td>a hard NO only — earnings inside the trade, thin premium, or no liquidity</td>
@@ -763,9 +763,10 @@ function verdictOf(s){
   if(prem<1.2) return 'avoid';
   if(oi<100) return 'avoid';
   if(!(spr==null||spr<=15)) return 'avoid';
-  const ts=s.timing_score, mo=s.median_ok, dOk=(d>=0.20&&d<=0.45), dteOk=(dte>=21&&dte<=45), isCC=s.strategy==='CC';
-  if(ts==null||(mo==null&&!isCC)) return 'caution';   // CC income-first: median is a strike bonus, not a gate
-  return (ts>=8&&(isCC||mo)&&dOk&&dteOk) ? 'go' : 'caution';
+  const es=(s.entry_score!=null)?s.entry_score:((s.timing_score!=null)?(s.timing_score+(s.median_score||0)):null);
+  const dOk=(d>=0.20&&d<=0.45), dteOk=(dte>=21&&dte<=45);
+  if(es==null) return 'caution';
+  return (es>=10&&dOk&&dteOk) ? 'go' : 'caution';   // median placement is folded into the 0–15 entry score
 }
 // Normalize a CSP/CC scorecard to exactly the light-driving gates (drop IV — folded into timing;
 // grade the timing node by points) so the popup never contradicts the light, on any data version.
@@ -773,12 +774,9 @@ function legScorecard(s){
   let nodes=(s.gates&&s.gates.length)
     ? s.gates.map(g=>({l:g.l,s:g.s})).filter(n=>!/^IV/i.test(n.l))
     : (s.timing_reasons||[]).map(r=>({l:r.replace(/\s*\([^)]*\)/,'').replace(/⛔\s*/,'').trim().slice(0,20), s:r.indexOf('⛔')>=0?'no':'ok'}));
-  const tn=nodes.find(n=>/timing/i.test(n.l)); const ts=s.timing_score;
-  if(tn){ tn.l = ts!=null?('Timing '+ts+'/12'):'Timing'; tn.s = ts==null?'warn':(ts>=8?'ok':'warn'); }
-  const mn=nodes.find(n=>/^median/i.test(n.l));
-  if(mn){ const msc=s.median_score;                          // graded 0–3 placement (CSP below / CC above)
-    if(msc!=null){ mn.l='median '+msc+'/3'; mn.s=msc>=2?'ok':'warn'; }
-    else mn.l = s.strategy==='CC'?'above mid':'below mid'; }
+  const tn=nodes.find(n=>/entry|timing/i.test(n.l));
+  const es=(s.entry_score!=null)?s.entry_score:((s.timing_score!=null)?(s.timing_score+(s.median_score||0)):null);
+  if(tn){ tn.l = es!=null?('Entry '+es+'/15'):'Entry'; tn.s = es==null?'warn':(es>=10?'ok':'warn'); }
   const sp=nodes.find(n=>/^spr/i.test(n.l));
   if(sp) sp.l = sp.l.replace(/^spr/i,'bid/ask');             // clearer than "spr"
   return nodes;
@@ -1050,8 +1048,9 @@ function rebuild(){
   const inU=t=>ACT.has(String(t||'').toUpperCase());
   const sigs=SIGS.filter(s=>inU(s.ticker)), leaps=LEAPS.filter(l=>inU(l.ticker));
   // ready = actionable CSP/CC (right side of median + real setup)
-  READY=sigs.filter(s=>s.qualifies!==false && s.median_ok===true && (s.timing_score||0)>=4)
-            .sort((a,b)=>(b.timing_score||0)-(a.timing_score||0)||(b.premium_pct||0)-(a.premium_pct||0));
+  const _es=s=>(s.entry_score!=null)?s.entry_score:((s.timing_score||0)+(s.median_score||0));
+  READY=sigs.filter(s=>s.qualifies!==false && _es(s)>=8)
+            .sort((a,b)=>_es(b)-_es(a)||(b.premium_pct||0)-(a.premium_pct||0));
   LEAPQ=leaps.filter(l=>l.qualifies)
              .sort((a,b)=>(b.timing_score||0)-(a.timing_score||0)||(a.carry_pct||99)-(b.carry_pct||99));
   // per-ticker merge for watchlist / deep dive
@@ -1757,7 +1756,7 @@ function legTile(s){const k=s.strategy.toLowerCase();
     kdot('warn')+'ANALYZE — tradeable, setup/timing partial · your call',
     kdot('bad')+'BLOCKED — earnings, thin premium, or no liquidity',
     (k==='cc' ? 'median = a strike bonus (above = better) — not required' : 'median = BELOW midline — enter into weakness'),
-    (k==='cc' ? 'timing = income-write score (0–12): premium + safe tape + top bonus' : 'timing = mean-reversion setup score (0–12)'),
+    (k==='cc' ? 'entry = income-write score + median placement (0–15): premium + safe tape + top bonus + §2 median' : 'entry = mean-reversion setup + median placement (0–15)'),
   ].map(l=>`<div>${l}</div>`).join('');
   const v = verdictOf(s);
   const earnRed = s.earnings_soon===true;
