@@ -1164,7 +1164,7 @@ _MSI.hol='<path d="M208,32H184V24a8,8,0,0,0-16,0v8H88V24a8,8,0,0,0-16,0v8H48A16,
 const _TI={
   bank:'<path d="M24,104H48v64H32a8,8,0,0,0,0,16H224a8,8,0,0,0,0-16H208V104h24a8,8,0,0,0,4.19-14.81l-104-64a8,8,0,0,0-8.38,0l-104,64A8,8,0,0,0,24,104Zm40,0H96v64H64Zm80,0v64H112V104Zm48,64H160V104h32ZM128,41.39,203.74,88H52.26ZM248,208a8,8,0,0,1-8,8H16a8,8,0,0,1,0-16H240A8,8,0,0,1,248,208Z"/>',
   pulse:'<path d="M240,128a8,8,0,0,1-8,8H204.94l-37.78,75.58A8,8,0,0,1,160,216h-.4a8,8,0,0,1-7.08-5.14L95.35,60.76,63.28,131.31A8,8,0,0,1,56,136H24a8,8,0,0,1,0-16H50.85L88.72,36.69a8,8,0,0,1,14.76.46l57.51,151,31.85-63.71A8,8,0,0,1,200,120h32A8,8,0,0,1,240,128Z"/>',
-  diamond:'<path d="M235.33,116.72,139.28,20.66a16,16,0,0,0-22.56,0l-96,96.06a16,16,0,0,0,0,22.56l96.05,96.06h0a16,16,0,0,0,22.56,0l96.05-96.06a16,16,0,0,0,0-22.56ZM128,224h0L32,128,128,32,224,128Z"/>',
+  goldbar:'<path d="M168,56H88a16,16,0,0,0-15.1,10.7l-32,92A16,16,0,0,0,56,180H200a16,16,0,0,0,15.1-21.3l-32-92A16,16,0,0,0,168,56Zm0,16,24.3,70H63.7L88,72Z"/>',
   drop:'<path d="M174,47.75a254.19,254.19,0,0,0-41.45-38.3,8,8,0,0,0-9.18,0A254.19,254.19,0,0,0,82,47.75C54.51,79.32,40,112.6,40,144a88,88,0,0,0,176,0C216,112.6,201.49,79.32,174,47.75ZM128,216a72.08,72.08,0,0,1-72-72c0-57.23,55.47-105,72-118,16.53,13,72,60.75,72,118A72.08,72.08,0,0,1,128,216Zm55.89-62.66a57.6,57.6,0,0,1-46.56,46.55A8.75,8.75,0,0,1,136,200a8,8,0,0,1-1.32-15.89c16.57-2.79,30.63-16.85,33.44-33.45a8,8,0,0,1,15.78,2.68Z"/>'
 };
 // Build the ForexFactory calendar URL for TODAY at CLICK time (viewer's local date), never cached — so a
@@ -1209,7 +1209,7 @@ function renderMarket(){
   ].join('');
   const vol=[
     mtile('OVX',ms.ovx!=null?ms.ovx.toFixed(1):'—',ms.ovx_chg!=null?((ms.ovx_chg>=0?'+':'')+ms.ovx_chg):'',"CBOE Crude Oil Volatility Index (OVX) — 30-day implied vol on USO (WTI) options, VIX methodology. Spikes hard on supply shocks (2020 negative oil, 2022 invasion). Bands: normal ~25–35; >50 is exceptionally high (per market convention / SpotGamma). Watch it if energy names are on your watchlist.",[['<25','Calm'],['25–35','Normal'],['35–50','Elevated'],['>50','Extreme — supply shock']],band(ms.ovx,35,50),'drop'),
-    mtile('GVZ',ms.gvz!=null?ms.gvz.toFixed(1):'—',ms.gvz_chg!=null?((ms.gvz_chg>=0?'+':'')+ms.gvz_chg):'',"CBOE Gold Volatility Index (GVZ) — 30-day implied vol on GLD options, VIX methodology. A GVZ spike means your GLD option premium just got richer — and usually signals something macro breaking. Bands: gold vol typically sits in the teens (calm/normal); the low-20s are elevated and 30+ is stress/flight-to-safety (per CBOE data / market convention).",[['<14','Calm'],['14–20','Normal'],['20–30','Elevated'],['>30','Extreme — flight to safety']],band(ms.gvz,20,30),'diamond')
+    mtile('GVZ',ms.gvz!=null?ms.gvz.toFixed(1):'—',ms.gvz_chg!=null?((ms.gvz_chg>=0?'+':'')+ms.gvz_chg):'',"CBOE Gold Volatility Index (GVZ) — 30-day implied vol on GLD options, VIX methodology. A GVZ spike means your GLD option premium just got richer — and usually signals something macro breaking. Bands: gold vol typically sits in the teens (calm/normal); the low-20s are elevated and 30+ is stress/flight-to-safety (per CBOE data / market convention).",[['<14','Calm'],['14–20','Normal'],['20–30','Elevated'],['>30','Extreme — flight to safety']],band(ms.gvz,20,30),'goldbar')
   ].join('');
   // VIX lives on Overview (the sentiment dials); here it just sets the current regime row.
   const vix=ms.vix, vzone=vix==null?'':vix<15?'Low':vix<20?'Normal':vix<=30?'Elevated':'Fear';
