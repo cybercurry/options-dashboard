@@ -772,7 +772,7 @@ function verdictOf(s){
 // grade the timing node by points) so the popup never contradicts the light, on any data version.
 function legScorecard(s){
   let nodes=(s.gates&&s.gates.length)
-    ? s.gates.map(g=>({l:g.l,s:g.s})).filter(n=>!/^IV/i.test(n.l))
+    ? s.gates.map(g=>({l:g.l,s:g.s})).filter(n=>!/^IV/i.test(n.l) && !/^median/i.test(n.l))   // median is folded into Entry; drop any standalone node (incl. stale data)
     : (s.timing_reasons||[]).map(r=>({l:r.replace(/\s*\([^)]*\)/,'').replace(/⛔\s*/,'').trim().slice(0,20), s:r.indexOf('⛔')>=0?'no':'ok'}));
   const tn=nodes.find(n=>/entry|timing/i.test(n.l));
   const es=(s.entry_score!=null)?s.entry_score:((s.timing_score!=null)?(s.timing_score+(s.median_score||0)):null);
