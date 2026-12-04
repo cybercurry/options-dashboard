@@ -628,10 +628,13 @@ th.thelp:hover{color:var(--text)} th.thelp:hover .thi{border-color:var(--accent)
     </div>
 
     <div class="rules-sec">
-      <h2>2 · Bollinger median — the directional read</h2>
-      <table class="rtable"><thead><tr><th>Strategy</th><th>Rule</th><th>Meaning</th></tr></thead><tbody>
-        <tr><td><span class="pill p-csp">CSP</span></td><td class="mono">%B &lt; 0.5 (below 20-day median)</td><td>enter into weakness — <b>required</b> for a green (§5)</td></tr>
-        <tr><td><span class="pill p-cc">CC</span></td><td class="mono">%B ≥ 0.5 (above median)</td><td>a better strike to write — a <b>bonus</b> (§3 D), <b>not</b> required: income can be written below the median too</td></tr>
+      <h2>2 · Bollinger median — the directional read (graded 0–3)</h2>
+      <p>Where price sits versus its <b>20-day median</b> (the Bollinger %B midline), scored <b>0–3</b>. A CSP enters into <b>weakness</b> (below is good); a CC writes into <b>strength</b> (above is good) — so the bands invert. <b>≥ 2 = the right side</b> for a green (§5); 0–1 caps the leg at amber.</p>
+      <table class="rtable"><thead><tr><th>Placement</th><th>%B</th><th><span class="pill p-csp">CSP</span></th><th><span class="pill p-cc">CC</span></th></tr></thead><tbody>
+        <tr><td>Well below median</td><td class="mono">&lt; 0.30</td><td class="mono"><b>3</b></td><td class="mono">0</td></tr>
+        <tr><td>Just below median</td><td class="mono">0.30–0.50</td><td class="mono"><b>2</b></td><td class="mono">1</td></tr>
+        <tr><td>Just above median</td><td class="mono">0.50–0.70</td><td class="mono">1</td><td class="mono"><b>2</b></td></tr>
+        <tr><td>Well above median</td><td class="mono">≥ 0.70</td><td class="mono">0</td><td class="mono"><b>3</b></td></tr>
       </tbody></table>
     </div>
 
@@ -773,7 +776,9 @@ function legScorecard(s){
   const tn=nodes.find(n=>/timing/i.test(n.l)); const ts=s.timing_score;
   if(tn){ tn.l = ts!=null?('Timing '+ts+'/12'):'Timing'; tn.s = ts==null?'warn':(ts>=8?'ok':'warn'); }
   const mn=nodes.find(n=>/^median/i.test(n.l));
-  if(mn) mn.l = s.strategy==='CC'?'above mid':'below mid';   // CSP wants below, CC wants above
+  if(mn){ const msc=s.median_score;                          // graded 0–3 placement (CSP below / CC above)
+    if(msc!=null){ mn.l='median '+msc+'/3'; mn.s=msc>=2?'ok':'warn'; }
+    else mn.l = s.strategy==='CC'?'above mid':'below mid'; }
   const sp=nodes.find(n=>/^spr/i.test(n.l));
   if(sp) sp.l = sp.l.replace(/^spr/i,'bid/ask');             // clearer than "spr"
   return nodes;

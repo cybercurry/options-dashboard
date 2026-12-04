@@ -41,6 +41,7 @@ P = {
     "iv_anchor": 0.30, "iv_high": 0.60,   # vol buckets: <30 anchor · 30-60 med · ≥60 high
     "max_per_sector": 2,         # shortlist diversification
     "shortlist_n": 10,
+    "median_lo": 0.30, "median_hi": 0.70,   # graded %B median-placement bands (0–3); ≥2 = right side for a green
     # mean-reversion timing (criteria doc §10) — lookback windows
     "mr_bb_lookback": 3,         # BB %B peak/trough within the last 3 sessions
     "mr_rsi_lookback": 5,        # RSI >70 / <30 rollover within the last 5 sessions
@@ -377,6 +378,19 @@ def _mr_score(ind, direction):
     return score, reasons, (pattern if fired else None)
 
 
+def _median_score(pctb, strat):
+    """Graded 20-day-median placement, 0–3 (refines the old below/above-0.5 binary). CSP enters into
+    WEAKNESS (below the midline is good), CC writes into STRENGTH (above is good), so the bands invert:
+        well-favoured 3 · just-favoured 2 · just-against 1 · well-against 0.
+    A score of ≥2 is the 'right side' (equivalent to the old median_ok). `median_lo`/`median_hi` tune it."""
+    if pctb is None:
+        return None
+    lo, hi = P["median_lo"], P["median_hi"]
+    if strat == "cc":                                       # above the median is good for a covered call
+        return 3 if pctb >= hi else 2 if pctb >= 0.5 else 1 if pctb >= lo else 0
+    return 3 if pctb < lo else 2 if pctb < 0.5 else 1 if pctb < hi else 0   # CSP: below the median is good
+
+
 def _setup_label(score, kind, blocked=False):
     # bands on the 0–12 laddered score: full ≥8 · partial ≥4 · none <4
     tier = "full" if score >= 8 else "partial" if score >= 4 else "none"
@@ -649,6 +663,7 @@ def _leg_gates(s, iv_ratio):
     oi = s.get("oi") or 0
     spr = s.get("spread_pct")             # already ×100 (percent)
     mo = s.get("median_ok")
+    msc = s.get("median_score")
     ts = s.get("timing_score")
     # Only the three HARD NOs can show a red node (earnings / thin premium / no liquidity), so the
     # scorecard's weakest link still equals the light. Fit and side (delta/DTE/median) cap at amber.
@@ -659,7 +674,8 @@ def _leg_gates(s, iv_ratio):
         {"l": "OI %d" % oi,             "s": "ok" if oi >= P["min_oi"] else "no"},
         {"l": "bid/ask %.0f%%" % (spr or 0), "s": "ok" if (spr is not None and spr <= P["max_spread_pct"] * 100) else "no"},
         {"l": "earnings",               "s": "no" if s.get("earnings_soon") else ("warn" if s.get("earnings_in_window") else "ok")},
-        {"l": "median",                 "s": "ok" if mo else ("warn" if mo is not None else "warn")},
+        {"l": ("median %d/3" % msc) if msc is not None else "median",
+         "s": "ok" if (msc is not None and msc >= 2) else "warn"},
     ]
     # Timing is the graded QUALITY gate (IV richness is already baked into its points, so IV is
     # not a separate gate). It never reds the light any more — FULL (≥8) → green · else amber.
@@ -755,7 +771,9 @@ def scan_ticker(ticker):
         if put:
             s = _build(ticker, "CSP", put, spot, expiry, dte, sector, iv_atm, earn_soon, earn_window)
             if s:
-                s["median_ok"] = bool(below_median) if below_median is not None else None
+                _msc = _median_score(pctb, "csp")
+                s["median_score"] = _msc
+                s["median_ok"] = (_msc >= 2) if _msc is not None else None
                 s["pct_b"] = round(pctb, 2) if pctb is not None else None
                 s["rsi"] = round(ind["rsi"], 1) if ind.get("rsi") is not None else None
                 s["above_200ma"] = bool(ind.get("above_200"))
@@ -771,8 +789,9 @@ def scan_ticker(ticker):
         if call:
             s = _build(ticker, "CC", call, spot, expiry, dte, sector, iv_atm, earn_soon, earn_window)
             if s:
-                above_median = (not below_median) if below_median is not None else None
-                s["median_ok"] = bool(above_median) if above_median is not None else None
+                _msc = _median_score(pctb, "cc")
+                s["median_score"] = _msc
+                s["median_ok"] = (_msc >= 2) if _msc is not None else None
                 s["pct_b"] = round(pctb, 2) if pctb is not None else None
                 s["rsi"] = round(ind["rsi"], 1) if ind.get("rsi") is not None else None
                 s["above_200ma"] = bool(ind.get("above_200"))
