@@ -441,7 +441,6 @@ td.star-c,th.star-c{width:1%; text-align:center; padding-left:12px; padding-righ
 .mtile.t-good{border-left:3px solid var(--good)} .mtile.t-warn{border-left:3px solid var(--warn)} .mtile.t-bad{border-left:3px solid var(--bad)}
 .mtile .ml{display:flex; align-items:center; gap:6px; font-size:12.5px; letter-spacing:.04em; text-transform:uppercase; color:var(--muted); font-weight:600}
 .mtile .ml .mli{width:14px; height:14px; flex:0 0 auto}   /* stat-tile glyph — inherits the label's muted colour */
-.calhdr{display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:6px}
 .fflink{font-size:12px; font-weight:600; color:var(--accent); text-decoration:none; white-space:nowrap}
 .fflink:hover{text-decoration:underline}
 .mtile .ml::after{content:'?'; margin-left:auto; width:16px; height:16px; border-radius:50%; border:1px solid var(--faint); color:var(--faint); font-size:10px; font-weight:700; display:inline-flex; align-items:center; justify-content:center}
@@ -1142,7 +1141,7 @@ function calendarTable(events){
     .map(e=>({d:e.date?new Date(e.date):null,e:e}))
     .filter(x=>x.d&&etDay(x.d)>=today)
     .sort((a,b)=>a.d.getTime()-b.d.getTime()).slice(0,18);
-  const toggle=`<div class="calhdr"><label class="caltoggle"><input type="checkbox" ${MKT_MED?'checked':''} onchange="MKT_MED=this.checked;renderMarket()"> include medium-impact</label><a class="fflink" href="https://www.forexfactory.com/calendar" target="_blank" rel="noopener" onclick="this.href=ffCalUrl()" title="Opens ForexFactory's calendar for today — the ACTUAL released numbers (our feed shows the forecast only).">Results&nbsp;&#8599;</a></div>`;
+  const toggle=`<label class="caltoggle"><input type="checkbox" ${MKT_MED?'checked':''} onchange="MKT_MED=this.checked;renderMarket()"> include medium-impact</label>`;
   if(!evs.length) return toggle+'<div class="empty">No more high-impact US / Euro-area / Canada events scheduled this week — next week\'s calendar loads over the weekend.</div>';
   const rows=evs.map(({d,e})=>`<tr class="${CUR[e.country]}"><td>${d?d.toLocaleDateString('en-US',{...tz,weekday:'short',day:'2-digit'}):'—'}</td>
     <td class="mono">${d?d.toLocaleTimeString('en-US',{...tz,hour:'2-digit',minute:'2-digit'}):''}</td>
@@ -1226,7 +1225,7 @@ function renderMarket(){
     ${msec('rates','Rates &amp; the Yield Curve')}<div class="mrow">${rates}</div>${yieldCurveSvg(yc,spread!=null&&spread<0)}
     ${msec('val',"Valuation &amp; the Seller's Edge")}<div class="mrow">${val}</div>
     ${msec('vol','Volatility Regime')}<div class="mrow">${vol}</div>${regime}
-    ${msec('cal','Upcoming — Economic Calendar')}${calendarTable(ms.calendar)}
+    ${msec('cal','<span class="calhd">Upcoming — Economic Calendar <a class="fflink" href="https://www.forexfactory.com/calendar" target="_blank" rel="noopener" onclick="this.href=ffCalUrl()" title="Opens the ForexFactory calendar for today — the actual released numbers (our feed shows the forecast only).">(Results&nbsp;&#8599;)</a></span>')}${calendarTable(ms.calendar)}
     ${msec('hol','Market Holidays')}${holidaysTable(DATA.market_holidays)}`;
 }
 
