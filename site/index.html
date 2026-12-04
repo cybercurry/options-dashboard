@@ -445,7 +445,9 @@ td.star-c,th.star-c{width:1%; text-align:center; padding-left:12px; padding-righ
 .fflink:hover{text-decoration:underline}
 .mtile .ml::after{content:'?'; margin-left:auto; width:16px; height:16px; border-radius:50%; border:1px solid var(--faint); color:var(--faint); font-size:10px; font-weight:700; display:inline-flex; align-items:center; justify-content:center}
 .mtile:hover .ml::after,.mtile:focus-within .ml::after{border-color:var(--accent); color:var(--accent)}
-.mtile .mv{font-size:28px; font-weight:700; margin-top:8px; line-height:1} .mtile .ms{font-size:12.5px; color:var(--muted); margin-top:auto; padding-top:6px}
+.mtile .mv{font-size:28px; font-weight:700; margin-top:8px; line-height:1} .mtile .ms{font-size:12.5px; color:var(--muted); margin-top:auto; padding-top:7px; display:flex; align-items:center; gap:8px}
+.mpill{font-size:9.5px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; padding:2px 8px; border-radius:20px; background:color-mix(in srgb,var(--muted) 16%,transparent); color:var(--muted); white-space:nowrap}
+.mpill.t-good{background:color-mix(in srgb,var(--good) 18%,transparent); color:var(--good)} .mpill.t-warn{background:color-mix(in srgb,var(--warn) 22%,transparent); color:var(--warn)} .mpill.t-bad{background:color-mix(in srgb,var(--bad) 18%,transparent); color:var(--bad)}
 .mtip{position:absolute; left:0; top:100%; margin-top:8px; z-index:60; width:min(300px,82vw); display:none; background:var(--surface); border:1px solid var(--accent); border-radius:12px; box-shadow:var(--glow); padding:13px 15px; font-size:13px; line-height:1.55; color:var(--text); text-transform:none; letter-spacing:0; font-weight:400}
 @media (hover:hover){.mtile:not(.oi-shut):hover .mtip,.mtile:not(.oi-shut):focus-within .mtip{display:block}}
 .mtile.oi-open .mtip{display:block}
@@ -460,22 +462,20 @@ td.star-c,th.star-c{width:1%; text-align:center; padding-left:12px; padding-righ
 .ycpts{display:flex; justify-content:space-between; margin-top:8px}
 .ycpt{display:flex; flex-direction:column; align-items:center; gap:1px; font-size:13px} .ycpt span:first-child{font-weight:700} .ycpt span:last-child{color:var(--faint)}
 .ycpt.key span:first-child{color:var(--accent)} .ycpt.key span:last-child{color:var(--muted); font-weight:600}
-.regime{width:100%; border-collapse:collapse; font-size:13px}
-.regime th{background:var(--surface-2); color:var(--muted); text-align:left; padding:9px 12px; font-size:11px; text-transform:uppercase; letter-spacing:.04em}
-.regime td{padding:8px 12px; border-top:1px solid var(--line-soft); color:var(--muted); text-align:left} .regime td:first-child,.regime td:nth-child(2){color:var(--text)}
-.regime tr.reg-good td{background:color-mix(in srgb,var(--good) 9%,transparent)}
-.regime tr.reg-warn td{background:color-mix(in srgb,var(--warn) 10%,transparent)}
-.regime tr.reg-bad td{background:color-mix(in srgb,var(--bad) 11%,transparent)}
-.regime tr.reg-on td{box-shadow:inset 3px 0 0 var(--accent)} .regime tr.reg-on td:first-child,.regime tr.reg-on td:nth-child(2){font-weight:700}
+.regime{width:100%; border-collapse:collapse; font-size:13px; border:1px solid var(--line)}
+.regime th{text-align:left; padding:11px 14px; font-size:10.5px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); font-weight:600; border-bottom:1px solid var(--line)}
+.regime td{padding:11px 14px; color:var(--muted); text-align:left; border-top:1px solid var(--line-soft)} .regime td:first-child,.regime td:nth-child(2){color:var(--text)}
+.regime tr.reg-on td{background:color-mix(in srgb,var(--accent) 9%,transparent)} .regime tr.reg-on td:first-child{box-shadow:inset 3px 0 0 var(--accent)} .regime tr.reg-on td:first-child,.regime tr.reg-on td:nth-child(2){color:var(--accent); font-weight:700}
 .regcap{font-size:13.5px; color:var(--muted); margin:14px 0 2px} .regcap b{color:var(--text)}
 .caltoggle{display:inline-flex; align-items:center; gap:8px; font-size:13px; color:var(--muted); margin:12px 0 4px; cursor:pointer}
-.cal{width:100%; border-collapse:collapse; min-width:640px; font-size:13.5px}
-.cal th{background:var(--surface-2); color:var(--faint); text-align:left; padding:9px 12px; font-size:11px; text-transform:uppercase; letter-spacing:.04em; white-space:nowrap}
-.cal td{padding:8px 12px; border-bottom:1px solid var(--line-soft); white-space:nowrap} .cal tr:last-child td{border-bottom:0}
+.cal{width:100%; border-collapse:collapse; min-width:620px; font-size:13.5px; border:1px solid var(--line)}
+.cal th{text-align:left; padding:11px 14px; font-size:10.5px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); font-weight:600; white-space:nowrap; border-bottom:1px solid var(--line)}
+.cal td{padding:11px 14px; border-top:1px solid var(--line-soft); white-space:nowrap} .cal tbody tr:first-child td{border-top:0}
 .hol-closed{color:var(--bad); font-weight:600} .hol-early{color:var(--warn); font-weight:600}
-.cal tr.cal-usd td{background:color-mix(in srgb,var(--accent) 9%,transparent)} .cal tr.cal-usd td:first-child{box-shadow:inset 3px 0 0 var(--accent)} .cal tr.cal-usd .cur{color:var(--accent); font-weight:700}
-.cal tr.cal-eur td{background:color-mix(in srgb,var(--cc) 10%,transparent)} .cal tr.cal-eur td:first-child{box-shadow:inset 3px 0 0 var(--cc)} .cal tr.cal-eur .cur{color:var(--cc); font-weight:700}
-.cal tr.cal-cad td{background:color-mix(in srgb,var(--good) 10%,transparent)} .cal tr.cal-cad td:first-child{box-shadow:inset 3px 0 0 var(--good)} .cal tr.cal-cad .cur{color:var(--good); font-weight:700}
+.cchip{font-size:10px; font-weight:700; padding:2px 7px; border-radius:5px; white-space:nowrap}
+.cc-USD{background:color-mix(in srgb,#3b82f6 18%,transparent); color:#3b82f6}
+.cc-EUR{background:color-mix(in srgb,var(--cc) 20%,transparent); color:var(--cc)}
+.cc-CAD{background:color-mix(in srgb,var(--good) 18%,transparent); color:var(--good)}
 .rules-sec{margin-top:26px} .rules-sec h2{font-family:"Archivo",sans-serif; font-size:18px; margin:0 0 4px}
 .rules-sec p{color:var(--muted); font-size:13px; margin:2px 0 10px}
 .rtable{width:100%; border-collapse:collapse; border:1px solid var(--line); border-radius:12px; overflow:hidden; font-size:13.5px; margin-top:6px}
@@ -1098,11 +1098,12 @@ function renderPulse(){
     `<div class="chip"><div class="k"><span class="led ${led[c[0]]||''}"></span>${c[1]}</div><div class="v mono">${c[2]}</div><div class="s">${c[3]}</div></div>`).join('');
 }
 let MKT_MED=false;
-function mtile(label,value,sub,desc,bands,tone,icon){
+function mtile(label,value,sub,desc,bands,tone,icon,pill){
   const b=bands?`<table class="mbands">${bands.map(x=>`<tr><td>${x[0]}</td><td>${x[1]}</td></tr>`).join('')}</table>`:'';
-  const tc=tone?` style="color:var(--${tone})"`:'';
   const ic=(icon&&_TI[icon])?`<span class="mli" aria-hidden="true">${_TI[icon]}</span>`:'';
-  return `<div class="mtile${tone?' t-'+tone:''}" tabindex="0"><div class="ml">${ic}${label}</div><div class="mv mono"${tc}>${value}</div>${sub?`<div class="ms">${sub}</div>`:''}
+  const pl=pill?`<span class="mpill${tone?' t-'+tone:''}">${pill}</span>`:'';   // status badge; colour from tone
+  const sb=(sub||pl)?`<div class="ms">${sub||''}${pl}</div>`:'';
+  return `<div class="mtile" tabindex="0"><div class="ml">${ic}${label}</div><div class="mv mono">${value}</div>${sb}
     <div class="mtip"><div class="mtip-d">${desc}</div>${b}</div></div>`;
 }
 function yieldCurveSvg(pts,inverted){
@@ -1143,9 +1144,9 @@ function calendarTable(events){
     .sort((a,b)=>a.d.getTime()-b.d.getTime()).slice(0,18);
   const toggle=`<label class="caltoggle"><input type="checkbox" ${MKT_MED?'checked':''} onchange="MKT_MED=this.checked;renderMarket()"> include medium-impact</label>`;
   if(!evs.length) return toggle+'<div class="empty">No more high-impact US / Euro-area / Canada events scheduled this week — next week\'s calendar loads over the weekend.</div>';
-  const rows=evs.map(({d,e})=>`<tr class="${CUR[e.country]}"><td>${d?d.toLocaleDateString('en-US',{...tz,weekday:'short',day:'2-digit'}):'—'}</td>
+  const rows=evs.map(({d,e})=>`<tr><td>${d?d.toLocaleDateString('en-US',{...tz,weekday:'short',day:'2-digit'}):'—'}</td>
     <td class="mono">${d?d.toLocaleTimeString('en-US',{...tz,hour:'2-digit',minute:'2-digit'}):''}</td>
-    <td class="cur">${e.country||''}</td><td>${e.impact==='High'?'🔴':'🟠'}</td><td>${e.title||''}</td>
+    <td><span class="cchip cc-${e.country||''}">${e.country||''}</span></td><td>${e.impact==='High'?'🔴':'🟠'}</td><td>${e.title||''}</td>
     <td class="mono">${e.forecast||'—'}</td><td class="mono">${e.previous||'—'}</td></tr>`).join('');
   return toggle+`<div class="tablewrap"><table class="cal"><thead><tr><th class="l">Day</th><th class="l">Time</th><th class="l">Cur</th><th class="l">Impact</th><th class="l">Event</th><th class="l">Forecast</th><th class="l">Previous</th></tr></thead><tbody>${rows}</tbody></table></div>
     <div class="fxdd-cap">US / Euro-area / Canada only. Times US Eastern (via ForexFactory). 🔴 high · 🟠 medium impact.</div>`;
@@ -1204,17 +1205,17 @@ function renderMarket(){
     mtile('2Y Treasury',ycMap['2Y']!=null?ycMap['2Y'].toFixed(2)+'%':'—','short end',"Tracks where the market expects the Fed to be in ~2 years.",null,null,'treasury'),
     mtile('10Y Treasury',ycMap['10Y']!=null?ycMap['10Y'].toFixed(2)+'%':'—','benchmark',"The benchmark long rate — growth & inflation expectations, and the discount rate equities are valued against. A rising 10Y pressures high-multiple stocks.",null,null,'treasury'),
     mtile('30Y Treasury',ycMap['30Y']!=null?ycMap['30Y'].toFixed(2)+'%':'—','long end',"The long bond — 30-year borrowing cost. Driven more by long-run inflation and term premium than by Fed policy. When the 30Y sells off faster than the short end (a 'bear steepener'), the market is demanding more to hold duration — usually on fiscal or inflation worries.",null,null,'treasury'),
-    mtile('MOVE',ms.move!=null?ms.move.toFixed(0):'—',(ms.move_chg!=null?((ms.move_chg>=0?'+':'')+ms.move_chg):'')+' · Treasury vol',"The MOVE index — the bond market's VIX: ICE BofA's yield-curve-weighted implied vol of US Treasuries. Rising MOVE = rate uncertainty and stress, which leaks into equities and option pricing. Bands per market convention (Schwab / Russell Investments): calm <80, normal 80–120, elevated 120–150, stress >150 (record ~217 in Oct 2008; ~200 at the Mar-2023 SVB shock).",[['<80','Calm'],['80–120','Normal'],['120–150','Elevated'],['>150','Stress']],band(ms.move,120,150),'treasury')
+    mtile('MOVE',ms.move!=null?ms.move.toFixed(0):'—',(ms.move_chg!=null?((ms.move_chg>=0?'+':'')+ms.move_chg):'')+' · Treasury vol',"The MOVE index — the bond market's VIX: ICE BofA's yield-curve-weighted implied vol of US Treasuries. Rising MOVE = rate uncertainty and stress, which leaks into equities and option pricing. Bands per market convention (Schwab / Russell Investments): calm <80, normal 80–120, elevated 120–150, stress >150 (record ~217 in Oct 2008; ~200 at the Mar-2023 SVB shock).",[['<80','Calm'],['80–120','Normal'],['120–150','Elevated'],['>150','Stress']],band(ms.move,120,150),'treasury',ms.move==null?'':(ms.move<80?'Calm':ms.move<=120?'Normal':ms.move<=150?'Elevated':'Stress'))
   ].join('');
   const val=[
-    mtile('S&P 500 P/E',ms.pe_trailing!=null?ms.pe_trailing.toFixed(1):'—','trailing',"Price ÷ trailing 12-month S&P earnings (via SPY) — the market's valuation. Long-run average ~16–17; a richer market leaves a CSP seller less cushion if assigned.",[['≲16','Cheap / fair'],['17–19','Above average'],['20–24','Rich'],['≥25','Very rich — stretched']],null,'tag'),
-    mtile('S&P 500 P/E',ms.pe_forward!=null?ms.pe_forward.toFixed(1):'—','forward',"Price ÷ next-12-month EXPECTED (consensus) earnings — usually lower than trailing when earnings are set to grow."+(ms.pe_forward_src?' Source: '+ms.pe_forward_src+'.':''),[['≲15','Cheap'],['15–18','Fair'],['18–21','Above average'],['≥21','Rich']],null,'tag'),
+    mtile('S&P 500 P/E',ms.pe_trailing!=null?ms.pe_trailing.toFixed(1):'—','trailing',"Price ÷ trailing 12-month S&P earnings (via SPY) — the market's valuation. Long-run average ~16–17; a richer market leaves a CSP seller less cushion if assigned.",[['≲16','Cheap / fair'],['17–19','Above average'],['20–24','Rich'],['≥25','Very rich — stretched']],peTone(ms.pe_trailing),'tag',ms.pe_trailing==null?'':(ms.pe_trailing>24?'Rich':ms.pe_trailing>19?'Above avg':ms.pe_trailing>16?'Fair':'Cheap')),
+    mtile('S&P 500 P/E',ms.pe_forward!=null?ms.pe_forward.toFixed(1):'—','forward',"Price ÷ next-12-month EXPECTED (consensus) earnings — usually lower than trailing when earnings are set to grow."+(ms.pe_forward_src?' Source: '+ms.pe_forward_src+'.':''),[['≲15','Cheap'],['15–18','Fair'],['18–21','Above average'],['≥21','Rich']],(ms.pe_forward==null?'':ms.pe_forward>21?'bad':ms.pe_forward>18?'warn':'good'),'tag',ms.pe_forward==null?'':(ms.pe_forward>21?'Rich':ms.pe_forward>18?'Above avg':ms.pe_forward>=15?'Fair':'Cheap')),
     mtile('S&P realized vol',ms.spy_realized!=null?ms.spy_realized.toFixed(1)+'%':'—','20-day, annualized',"What the S&P ACTUALLY moved over the last 20 trading days, annualized (close-to-close). Same units as the VIX — a % of price per year.",null,null,'fin'),
-    mtile('VRP',ms.vrp!=null?((ms.vrp>=0?'+':'')+ms.vrp.toFixed(1)+' pts'):'—','VIX − realized',"Variance Risk Premium — implied (VIX) minus realized vol, in volatility points (percentage points of annualized vol). Positive = options price in more movement than the S&P delivers; that extra is the edge you pocket selling premium. Negative = you'd be underpaid — don't sell.",null,ms.vrp==null?'':(ms.vrp>=0?'good':'bad'),'vol')
+    mtile('VRP',ms.vrp!=null?((ms.vrp>=0?'+':'')+ms.vrp.toFixed(1)+' pts'):'—','VIX − realized',"Variance Risk Premium — implied (VIX) minus realized vol, in volatility points (percentage points of annualized vol). Positive = options price in more movement than the S&P delivers; that extra is the edge you pocket selling premium. Negative = you'd be underpaid — don't sell.",null,ms.vrp==null?'':(ms.vrp>=0?'good':'bad'),'vol',ms.vrp==null?'':(ms.vrp>=0?'Edge':'Underpaid'))
   ].join('');
   const vol=[
-    mtile('OVX',ms.ovx!=null?ms.ovx.toFixed(1):'—',ms.ovx_chg!=null?((ms.ovx_chg>=0?'+':'')+ms.ovx_chg):'',"CBOE Crude Oil Volatility Index (OVX) — 30-day implied vol on USO (WTI) options, VIX methodology. Spikes hard on supply shocks (2020 negative oil, 2022 invasion). Bands: normal ~25–35; >50 is exceptionally high (per market convention / SpotGamma). Watch it if energy names are on your watchlist.",[['<25','Calm'],['25–35','Normal'],['35–50','Elevated'],['>50','Extreme — supply shock']],band(ms.ovx,35,50),'oil'),
-    mtile('GVZ',ms.gvz!=null?ms.gvz.toFixed(1):'—',ms.gvz_chg!=null?((ms.gvz_chg>=0?'+':'')+ms.gvz_chg):'',"CBOE Gold Volatility Index (GVZ) — 30-day implied vol on GLD options, VIX methodology. A GVZ spike means your GLD option premium just got richer — and usually signals something macro breaking. Bands: gold vol typically sits in the teens (calm/normal); the low-20s are elevated and 30+ is stress/flight-to-safety (per CBOE data / market convention).",[['<14','Calm'],['14–20','Normal'],['20–30','Elevated'],['>30','Extreme — flight to safety']],band(ms.gvz,20,30),'gold')
+    mtile('OVX',ms.ovx!=null?ms.ovx.toFixed(1):'—',ms.ovx_chg!=null?((ms.ovx_chg>=0?'+':'')+ms.ovx_chg):'',"CBOE Crude Oil Volatility Index (OVX) — 30-day implied vol on USO (WTI) options, VIX methodology. Spikes hard on supply shocks (2020 negative oil, 2022 invasion). Bands: normal ~25–35; >50 is exceptionally high (per market convention / SpotGamma). Watch it if energy names are on your watchlist.",[['<25','Calm'],['25–35','Normal'],['35–50','Elevated'],['>50','Extreme — supply shock']],band(ms.ovx,35,50),'oil',ms.ovx==null?'':(ms.ovx<25?'Calm':ms.ovx<=35?'Normal':ms.ovx<=50?'Elevated':'Extreme')),
+    mtile('GVZ',ms.gvz!=null?ms.gvz.toFixed(1):'—',ms.gvz_chg!=null?((ms.gvz_chg>=0?'+':'')+ms.gvz_chg):'',"CBOE Gold Volatility Index (GVZ) — 30-day implied vol on GLD options, VIX methodology. A GVZ spike means your GLD option premium just got richer — and usually signals something macro breaking. Bands: gold vol typically sits in the teens (calm/normal); the low-20s are elevated and 30+ is stress/flight-to-safety (per CBOE data / market convention).",[['<14','Calm'],['14–20','Normal'],['20–30','Elevated'],['>30','Extreme — flight to safety']],band(ms.gvz,20,30),'gold',ms.gvz==null?'':(ms.gvz<14?'Calm':ms.gvz<=20?'Normal':ms.gvz<=30?'Elevated':'Extreme'))
   ].join('');
   // VIX lives on Overview (the sentiment dials); here it just sets the current regime row.
   const vix=ms.vix, vzone=vix==null?'':vix<15?'Low':vix<20?'Normal':vix<=30?'Elevated':'Fear';
