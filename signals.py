@@ -134,6 +134,48 @@ def _sma20_pctb(closes):
 # AND the static site — one engine, one source of truth (criteria doc §10).
 _IND_CACHE = {}   # ticker -> indicator bundle, cleared at the start of every scan()
 
+# Carry-forward indicators: when a ticker's daily-history fetch misses this cycle (Tradier rate-limit
+# starvation under a large watchlist), reuse its last-good RSI/%B/HV/trend from the previous scan so the
+# Overview never blanks the whole row for a transient miss. RSI/%B/HV move slowly day to day, so a one-
+# cycle-old read is accurate enough as a fallback. Seeded by build_json from the last signals.json.
+_IND_PREV = {}
+_IND_KEYS = ("pctb", "pctb_prev", "pctb_3", "rsi", "rsi_prev", "rsi_2ago", "rsi_5", "rsi_5ago",
+             "sma20", "ma50", "ma200", "hv20", "hvpct", "pct_chg",
+             "walking_lower", "walking_upper", "above_50", "above_200")
+
+
+def _compact_ind(b):
+    """Scalar/small-array subset of an indicator bundle to persist (drops the big ohlc/closes arrays)."""
+    return {k: b.get(k) for k in _IND_KEYS}
+
+
+def load_indicators(raw):
+    """Seed the carry-forward cache from the last signals.json ({ticker: compact-bundle})."""
+    _IND_PREV.clear()
+    for t, v in (raw or {}).items():
+        if isinstance(v, dict):
+            _IND_PREV[str(t).upper()] = v
+
+
+def export_indicators():
+    """Compact snapshots of every usable indicator bundle this scan (fresh OR carried) — persisted so a
+    ticker that misses several cycles in a row keeps its last-good values instead of eventually blanking."""
+    return {t: _compact_ind(b) for t, b in _IND_CACHE.items() if b.get("ok")}
+
+
+def _carry(ticker):
+    """Fallback bundle from the previous scan when this cycle's history fetch fails. ok=True so scoring
+    still runs; ohlc/closes empty (candle patterns just score 0); stale flag marks it as carried."""
+    prev = _IND_PREV.get(str(ticker).upper())
+    if prev:
+        b = dict(prev)
+        b["ok"] = True
+        b["stale"] = True
+        b["ohlc"] = []
+        b["closes"] = []
+        return b
+    return {"ok": False}
+
 
 def _sma(vals, n):
     v = [x for x in vals if x is not None]
@@ -291,6 +333,7 @@ def _indicators(ticker):
                          "l": l if l is not None else c, "c": c})
         closes = [r["c"] for r in rows]
         if len(closes) < 20:
+            bundle = _carry(ticker)          # history came back too short → reuse last-good
             _IND_CACHE[ticker] = bundle
             return bundle
         pctb = _pctb_series(closes, 20)
@@ -318,7 +361,7 @@ def _indicators(ticker):
             "above_200": bool(ma200 is not None and spot > ma200),
         }
     except Exception:
-        bundle = {"ok": False}
+        bundle = _carry(ticker)              # history fetch failed (rate-limit / timeout) → reuse last-good
     _IND_CACHE[ticker] = bundle
     return bundle
 
@@ -1115,4 +1158,5 @@ def scan(universe):
                    "earnings_blackout": P["earnings_blackout"],
                    "earnings_blackout_days": P["earnings_blackout_days"]},
         "count": len(all_sigs), "leap_count": len(leaps),
+        "indicators": export_indicators(),   # carry-forward snapshots for next cycle's history-miss fallback
     }

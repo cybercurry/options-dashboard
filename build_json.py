@@ -920,6 +920,7 @@ def main():
     ctx_seed = _seed_context(_published)
     em_prev = (_published.get("em_hist") if isinstance(_published, dict) else None) or {}
     signals.load_context(ctx_seed)
+    signals.load_indicators(_published.get("indicators") if isinstance(_published, dict) else None)  # carry-forward TA on a history miss
     _lap("universe={} names (default {} + {} user); context seed={} → starting Tradier scan".format(
         len(uni.get("wheel", [])) + len(uni.get("growth", [])), len(default_set), len(extra), len(ctx_seed)))
     data = signals.scan(uni)                       # {"signals": [...], "leaps": [...], "params": {...}}  (Tradier)
