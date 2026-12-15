@@ -1,13 +1,11 @@
 {
-  "note": "Signal universe \u2014 HAND-CURATED. Edit the wheel/growth lists below directly; there is no live external source (the published Google Sheet link was retired 2026-11-03). Tickers only; never populated from any brokerage account. Duplicates are deduped at read time.",
+  "note": "Signal universe \u2014 SYNCED DAILY from the private 'IBKR Wheel Dashboard' sheet (APPROVED tab WHEEL/GROWTH columns, minus any ticker marked 'Suspended' in SETTINGS). Tickers only; never account data. Edit the lists IN THE SHEET, not here \u2014 local edits are overwritten by the next sync. Duplicates are deduped at read time.",
   "wheel": [
     "TSLA",
     "SOFI",
-    "NVDA",
     "AMZN",
     "MSFT",
-    "CEG",
-    "VRT",
+    "INTC",
     "CMG",
     "GLD",
     "SLV",
@@ -16,21 +14,16 @@
     "AAPL",
     "GOOG",
     "AMD",
-    "ZS",
     "SPCX",
     "META",
-    "HIMS"
+    "ANT"
   ],
   "growth": [
     "PATH",
-    "NVTS",
-    "NOW",
-    "CQQQ",
-    "ARM",
+    "ISRG",
     "APP",
     "PURR",
-    "IREN",
-    "LITE",
-    "BE"
+    "MRVL",
+    "UGL"
   ]
 }
