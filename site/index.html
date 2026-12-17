@@ -618,7 +618,7 @@ th.thelp:hover{color:var(--text)} th.thelp:hover .thi{border-color:var(--accent)
     <div class="rules-sec">
       <h2>1 · Structural gates — every CSP &amp; CC must pass all</h2>
       <table class="rtable"><thead><tr><th>Rule</th><th>Threshold</th><th>Why</th></tr></thead><tbody>
-        <tr><td>DTE (days to expiry)</td><td class="mono">21–45 · target 30</td><td>the monthly cycle</td></tr>
+        <tr><td>DTE (days to expiry)</td><td class="mono">21–45 · target 30 (rounds up)</td><td>the monthly cycle — picks the next expiry ≥ 30d (e.g. 35 over 28)</td></tr>
         <tr><td>Delta</td><td class="mono">CSP ~0.30 · CC ~0.20 (further OTM) · window 0.20–0.45</td><td>fixed engine targets — CC sells lower-Δ for upside room. The VIX-band table on the Options&nbsp;Chain tab is an <b>info-only</b> guide, not applied here (VIX is market-wide; each name has its own vol).</td></tr>
         <tr><td>Premium</td><td class="mono">≥ 1.5% of basis (CSP: strike, CC: spot)</td><td>worth selling; ≥2.0% = 🔥 strong</td></tr>
         <tr><td>Open interest</td><td class="mono">≥ 100</td><td>liquidity</td></tr>
@@ -1264,7 +1264,7 @@ function renderReady(){
     ${TH('l','Strategy','CSP = cash-secured put (sell a put into weakness) · CC = covered call (sell a call into strength).')}
     ${TH('l','Suggested trade','The exact contract the engine picked — ≈30Δ for a CSP, ≈20Δ for a CC (further OTM), at ~30 DTE.')}
     ${TH('l','Setup','Overall traffic light (scorecard rollup): 🟢 STRONG · 🟡 ANALYZE (valid, partial setup — your call) · 🔴 WEAK/BLOCKED.')}
-    ${TH('','DTE','Days to expiry — target 30, band 21–45.')}
+    ${TH('','DTE','Days to expiry — target 30 (rounds up to the next expiry ≥ 30d, e.g. 35 over 28), band 21–45.')}
     ${TH('','Δ','Delta — approx. probability of finishing in-the-money / share-equivalent exposure. Engine target: CSP ~0.30 · CC ~0.20 (further OTM).')}
     ${TH('','Prem %','Premium as a % of capital at risk — CSP vs strike, CC vs spot. Gate ≥1.5%; ≥2.0% = 🔥 strong.')}
     ${TH('','POP','Probability of profit ≈ 1 − |delta| — the odds the option expires worthless and you keep the premium.')}

@@ -84,7 +84,10 @@ def _spread_pct(bid, ask):
 
 
 def pick_expiry(exps, today):
-    """Nearest expiry inside the DTE window; else the closest to dte_opt overall."""
+    """Wheel expiry. ROUND UP to the nearest expiry AT OR ABOVE the ~30-DTE target (so a 35- or 38-day
+    beats a 28-day), staying inside the 21–45 window. If nothing in the window sits at/above the target,
+    take the longest-dated one in the window (closest from below). Falls back to the nearest future
+    expiry when the window is empty."""
     dated = []
     for e in exps:
         try:
@@ -98,7 +101,11 @@ def pick_expiry(exps, today):
     pool = inwin or [(d, e) for d, e in dated if d > 0]
     if not pool:
         return None, None
-    d, e = min(pool, key=lambda t: abs(t[0] - P["dte_opt"]))
+    at_or_above = [(d, e) for d, e in pool if d >= P["dte_opt"]]
+    if at_or_above:
+        d, e = min(at_or_above, key=lambda t: t[0])    # nearest expiry ≥ target — round up (35 over 28)
+    else:
+        d, e = max(pool, key=lambda t: t[0])           # none ≥ target → longest available (closest below)
     return e, d
 
 
