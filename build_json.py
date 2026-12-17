@@ -113,17 +113,35 @@ def _user_tickers():
     if not key:
         return []
     try:
-        r = requests.get(SUPABASE_URL + "/rest/v1/watchlist",
-                         params={"select": "ticker,created_at", "order": "created_at.desc"},
-                         headers={"apikey": key, "Authorization": "Bearer " + key},
-                         timeout=15)
-        r.raise_for_status()
+        # PostgREST silently caps an unbounded GET at db-max-rows (default 1000) — with many users
+        # and overlapping picks the raw-row count exceeds that long before the DISTINCT ticker set
+        # does, so a single read returned only the 1000 newest rows and dropped the OLDEST picks
+        # before dedup (newest-first order). A ticker added days ago and never re-touched (e.g. CDRO)
+        # fell off that invisible tail and never reached the scan, no matter how high USER_TICKER_CAP
+        # was. Fix: page through the whole table in explicit ranges so the union is TRUE and complete.
+        PAGE = 1000
+        rows, offset = [], 0
+        while True:
+            r = requests.get(SUPABASE_URL + "/rest/v1/watchlist",
+                             params={"select": "ticker,created_at", "order": "created_at.desc",
+                                     "limit": PAGE, "offset": offset},
+                             headers={"apikey": key, "Authorization": "Bearer " + key},
+                             timeout=15)
+            r.raise_for_status()
+            page = r.json() or []
+            rows.extend(page)
+            if len(page) < PAGE:                     # short page → table exhausted
+                break
+            offset += PAGE
+            if offset >= 50000:                      # hard safety stop (50k rows is far beyond any real pool)
+                break
         seen, out = set(), []
-        for row in (r.json() or []):                 # already newest-first; dedup keeps first (newest) hit
+        for row in rows:                             # already newest-first; dedup keeps first (newest) hit
             t = str(row.get("ticker") or "").strip().upper()
             if t and t not in seen:
                 seen.add(t)
                 out.append(t)
+        print("  [users] watchlist read: {} raw rows → {} distinct tickers".format(len(rows), len(out)), flush=True)
         return out
     except Exception:
         return []
