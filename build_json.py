@@ -74,10 +74,11 @@ def _deadline_watchdog(deadline_s):
 # tab to whichever universe (default vs. the signed-in user's own list) is active. This never
 # exposes who owns which ticker (the union is unattributed) and never touches the default list.
 SUPABASE_URL = os.environ.get("SUPABASE_URL", "https://asxwbjrripzbkcxbkect.supabase.co")
-USER_TICKER_CAP = 120  # safety ceiling on extra scan load beyond the default universe (40->60->120; the
-                       # union of users' list tickers kept saturating the cap and silently dropping the
-                       # most-recently-added names — e.g. ORCL at 40, then ISRG/ONON at exactly 60. The
-                       # scan is parallelized (bounded, rate-limit-safe pool), so this headroom is cheap.
+USER_TICKER_CAP = 360  # safety ceiling on extra scan load beyond the default universe (40->60->120->360;
+                       # the union of users' list tickers kept saturating the cap and silently dropping the
+                       # most-recently-added names — e.g. ORCL at 40, then ISRG/ONON at 60, then CDRO at 120.
+                       # The 2026-12 single-pass refactor (batched quotes + cached expirations, signals.py)
+                       # cut Tradier calls/ticker ~9->~4, so this ~3x headroom fits the same time budget.
 
 
 def load_universe():
@@ -897,9 +898,11 @@ def main():
     _t0 = _time.time()
     def _lap(msg):                   # phase timing → CI log, so we can see exactly where the budget goes
         print("[t+{:6.1f}s] {}".format(_time.time() - _t0, msg), flush=True)
-    ENGINE_DEADLINE_S = 300          # hard ceiling for the whole engine (healthy full scan ~210s; this
-                                     # gives the Tradier core room to finish on a degraded day, and sits
-                                     # under the workflow's 330s per-attempt timeout)
+    ENGINE_DEADLINE_S = 450          # hard ceiling for the whole engine. The single-pass refactor
+                                     # (batched quotes + cached expirations) roughly halved per-ticker
+                                     # Tradier time, so the ~3x-larger universe (cap 120->360) still
+                                     # finishes well inside this; the extra room is for a degraded day.
+                                     # Sits under the workflow's 480s per-attempt timeout.
     threading.Thread(target=_deadline_watchdog, args=(ENGINE_DEADLINE_S,), daemon=True).start()
     uni = load_universe()
     # Default universe (what every anonymous visitor sees) — captured before we fold in users'

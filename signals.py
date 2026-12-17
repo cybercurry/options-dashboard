@@ -275,6 +275,56 @@ def _get_chain(ticker, expiry):
     return _CHAIN_CACHE[key]
 
 
+# Quote + expiration caches — the same inefficiency _CHAIN_CACHE fixes for chains. scan_ticker,
+# scan_leap_ticker AND the Overview row each need the ticker's spot quote and its expiration list;
+# before this they re-fetched BOTH three times per name (quotes ×3 + expirations ×3), ~6 wasted
+# Tradier calls/ticker. Quotes are PRIMED once per scan in one batched call per 100 names
+# (_prime_quotes); expirations are memoised on first touch. Both cleared at the start of scan().
+_QUOTE_CACHE = {}   # ticker -> quote dict (one Tradier /quotes row); {} primes to empty
+_EXP_CACHE = {}     # ticker -> expiration list
+
+
+def _prime_quotes(tickers, chunk=100):
+    """Batch-fetch spot quotes for the whole universe up front. get_quotes takes up to 100 symbols
+    per call, so N names cost ⌈N/100⌉ calls instead of N (×3 passes). A batch is a single market
+    snapshot, so every name is priced as-of the same instant — fresher and more consistent than the
+    old per-ticker calls smeared across the scan. A failed chunk just leaves misses for the lazy
+    fallback in _get_quote; it never aborts the scan."""
+    names = list(dict.fromkeys(t for t in tickers if t))
+    for i in range(0, len(names), chunk):
+        batch = names[i:i + chunk]
+        try:
+            for q in (tradier.get_quotes(batch) or []):
+                sym = (q.get("symbol") or "").upper()
+                if sym:
+                    _QUOTE_CACHE[sym] = q
+        except Exception:
+            pass
+
+
+def _get_quote(ticker):
+    """Cached spot-quote row for one ticker (dict or None). Reads the primed batch cache; on a miss
+    (name not primed, or its chunk failed) fetches it once individually and caches it."""
+    if ticker not in _QUOTE_CACHE:
+        try:
+            q = tradier.get_quotes(ticker)
+            _QUOTE_CACHE[ticker] = q[0] if q else None
+        except Exception:
+            _QUOTE_CACHE[ticker] = None
+    return _QUOTE_CACHE[ticker]
+
+
+def _get_expirations(ticker):
+    """Cached expiration list for one ticker — the full list serves the near (CSP/CC, Overview) and
+    long (LEAP) windows alike, so one fetch per name covers all three passes."""
+    if ticker not in _EXP_CACHE:
+        try:
+            _EXP_CACHE[ticker] = tradier.get_expirations(ticker) or []
+        except Exception:
+            _EXP_CACHE[ticker] = []
+    return _EXP_CACHE[ticker]
+
+
 def _candle_reversal(ohlc, direction, lookback=3):
     """Port of app.py _candle_reversal — any one bullish/bearish 2-3 day pattern fires (OR logic)."""
     n = len(ohlc)
@@ -778,11 +828,11 @@ def scan_ticker(ticker):
     out = []
     try:
         today = datetime.date.today()
-        quotes = tradier.get_quotes(ticker)
-        spot = _f(quotes[0].get("last")) if quotes else None
+        q = _get_quote(ticker)
+        spot = _f(q.get("last")) if q else None
         if not spot:
             return out
-        exps = tradier.get_expirations(ticker)
+        exps = _get_expirations(ticker)
         expiry, dte = pick_expiry(exps, today)
         if not expiry:
             return out
@@ -885,11 +935,11 @@ def scan_leap_ticker(ticker):
     ranked by low extrinsic (time value) so it's an efficient PMCC base. Returns 0-1 dict."""
     try:
         today = datetime.date.today()
-        quotes = tradier.get_quotes(ticker)
-        spot = _f(quotes[0].get("last")) if quotes else None
+        q = _get_quote(ticker)
+        spot = _f(q.get("last")) if q else None
         if not spot:
             return None
-        exps = tradier.get_expirations(ticker)
+        exps = _get_expirations(ticker)
         dated = []
         for e in exps:
             try:
@@ -1027,11 +1077,11 @@ def overview_row(ticker):
     try:
         today = datetime.date.today()
         ind = _indicators(ticker)
-        quotes = tradier.get_quotes(ticker)
-        spot = _f(quotes[0].get("last")) if quotes else (ind.get("closes")[-1] if ind.get("ok") else None)
+        q = _get_quote(ticker)
+        spot = _f(q.get("last")) if q else (ind.get("closes")[-1] if ind.get("ok") else None)
         c_iv = p_iv = pcr = None
         try:
-            expiry, _dte = pick_expiry(tradier.get_expirations(ticker), today)
+            expiry, _dte = pick_expiry(_get_expirations(ticker), today)
             chain = _get_chain(ticker, expiry) if expiry else []
             if chain and spot:
                 ats = _f(min(chain, key=lambda o: abs((_f(o.get("strike")) or 1e9) - spot)).get("strike"))
@@ -1086,6 +1136,7 @@ def scan(universe):
         growth = []
 
     _IND_CACHE.clear(); _CHAIN_CACHE.clear(); _OVERVIEW.clear()   # fresh per scan
+    _QUOTE_CACHE.clear(); _EXP_CACHE.clear()
     all_names = list(dict.fromkeys(wheel + growth))
 
     # The per-ticker work is independent and I/O-bound (each ticker is its own Tradier round-trips),
@@ -1098,9 +1149,9 @@ def scan(universe):
     # the ticker-keyed _OVERVIEW read below, so results are identical to the serial version.
     import time as _t, os as _os
     try:
-        _WORKERS = max(1, min(16, int(_os.environ.get("TRADIER_SCAN_WORKERS", "6"))))
+        _WORKERS = max(1, min(16, int(_os.environ.get("TRADIER_SCAN_WORKERS", "8"))))
     except Exception:
-        _WORKERS = 6
+        _WORKERS = 8
 
     def _safe(fn, default):
         def _w(tk):
@@ -1109,6 +1160,12 @@ def scan(universe):
             except Exception:
                 return default
         return _w
+
+    # Prime all spot quotes up front in batched calls (⌈N/100⌉ instead of N×3). The three passes
+    # then read quotes from cache; only chains/history/expirations are fetched inside the passes.
+    _p = _t.time()
+    _prime_quotes(all_names)
+    print("  [scan] quote prime: {} names in {:.1f}s".format(len(all_names), _t.time() - _p), flush=True)
 
     _p = _t.time()
     all_sigs = []

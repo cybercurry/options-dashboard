@@ -37,7 +37,7 @@ concurrency:
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    timeout-minutes: 13          # fits the engine-step retry: up to 2 attempts × 330s + a 60s cooloff
+    timeout-minutes: 18          # fits the engine-step retry: up to 2 attempts × 480s + a 60s cooloff
     env:
       TRADIER_TOKEN: ${{ secrets.TRADIER_TOKEN }}
       TRADIER_ENV:   ${{ secrets.TRADIER_ENV }}
@@ -124,12 +124,12 @@ jobs:
               # Seed the base from the freshest published scan (the data branch), then merge tiles into it.
               git fetch --depth=1 origin data
               git cat-file -p FETCH_HEAD:signals.json > site/data/signals.json
-              timeout --signal=SIGKILL 330s python build_json.py --light
+              timeout --signal=SIGKILL 480s python build_json.py --light
             else
-              timeout --signal=SIGKILL 330s python build_json.py
+              timeout --signal=SIGKILL 480s python build_json.py
             fi
           }
-          # Fallback for a hung/failed run: retry once after a 60s cooloff, each attempt capped at 330s
+          # Fallback for a hung/failed run: retry once after a 60s cooloff, each attempt capped at 480s
           # so one stuck upstream fetch can't burn the whole budget and leave the site stale at the open
           # (2026-11-17 incident). First success publishes (published=true → guard/publish run).
           #
