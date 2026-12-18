@@ -994,10 +994,9 @@ try{ const _u=localStorage.getItem('oi_univ'); if(_u==='mine'||_u==='default') U
 function activeSet(){
   if(UNIV==='mine') return new Set([...MYWL.picks].map(t=>String(t).toUpperCase()));
   const u=(DATA&&DATA.universe)||{};
-  // DEFAULT = wheel names only — the wheel is what this app does. Growth names are optional /
-  // user-defined: still scanned and individually openable (chips, search, Fundamentals), but
-  // they are not part of the default watchlist that drives the tabs.
-  return new Set((u.wheel_names||[]).map(t=>String(t).toUpperCase()));
+  // DEFAULT = the approved watchlist = WHEEL + GROWTH names (Jay, Dec 2026 — growth is part of the
+  // default view now). Both drive the default tabs; each is still openable via chip/search/Fundamentals.
+  return new Set([...(u.wheel_names||[]), ...(u.growth_names||[])].map(t=>String(t).toUpperCase()));
 }
 function setUniv(v){ v=(v==='mine'?'mine':'default'); if(v===UNIV) return;
   UNIV=v; try{localStorage.setItem('oi_univ',v);}catch(e){} rebuild(); }
