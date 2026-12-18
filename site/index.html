@@ -1247,8 +1247,13 @@ function noteFlags(s){let x=''; if(s.strong)x+='<span class="fl fl-strong">🔥 
   if(s.earnings_in_window)x+='<span class="fl fl-er">⚠ earnings</span>'; return x; }
 function renderReady(){
   document.getElementById('n-ready').textContent=READY.length?READY.length+' ready':'';
-  if(!READY.length){ document.getElementById('ready-wrap').innerHTML=
-    `<div class="empty">No fresh CSP/CC setup right now — nothing on a confirmed turnaround. <b>${SIGS.length} names</b> scanned; see them all in <a data-tab="overview" style="color:var(--accent);cursor:pointer">Overview</a>.</div>`;
+  if(!READY.length){
+    // Count the names in the ACTIVE universe (what Overview will actually show), not SIGS.length —
+    // SIGS is CSP+CC legs (~2 per name), and Overview is scoped to the active universe (Default =
+    // wheel names only; Mine = your list), so "see them in Overview" must match that scope.
+    const nScan=(DATA.overview||[]).filter(o=>!ACT||ACT.has(String(o.ticker||'').toUpperCase())).length;
+    document.getElementById('ready-wrap').innerHTML=
+    `<div class="empty">No fresh CSP/CC setup right now — nothing on a confirmed turnaround. <b>${nScan} name${nScan===1?'':'s'}</b> in this view scanned; see them in <a data-tab="overview" style="color:var(--accent);cursor:pointer">Overview</a>.</div>`;
     document.querySelector('#ready-wrap [data-tab]')?.addEventListener('click',()=>go('overview')); return; }
   const rows=READY.map(s=>{const k=s.strategy.toLowerCase();return `<tr class="clk" data-tk="${s.ticker}">
     <td class="l"><span class="tk">${s.ticker}</span></td>
