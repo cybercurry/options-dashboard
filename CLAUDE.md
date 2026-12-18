@@ -69,6 +69,25 @@ Other key files: `tradier.py` (data) · `signals.py` (wheel engine) · `build_fu
   Fed rate via keyless FRED + this-week economic calendar) · 🎯 Signals · 🔬
   Fundamentals.
 
+## Default watchlist — SYNC DAILY from the sheet (standing job, do NOT retire)
+
+The app's **default** universe (`wheel_universe.json`) is owned by **Jay's private Google Sheet**,
+not by hand-edits here. Keep them in sync — this is a standing requirement that keeps getting
+forgotten; do not "retire" it again.
+
+- **Source:** the `IBKR Wheel Dashboard` sheet on the **JH Google account** (Sheets connector
+  labelled *"JH sheets"*), spreadsheet id **`1CYRorcHPFfIjCdmO0s_w84DR_UZQ849W129LxMLcgI8`**,
+  tab **`APPROVED`**. Column **A** (under `WHEEL`) → `wheel`; column **F** (under `GROWTH *`) →
+  `growth`. Skip the two header rows + blanks, uppercase, dedupe.
+- **Read ONLY the APPROVED tab.** That sheet also has `Open Positions`, `Stock Lots`,
+  `Covered Calls`, `Income`, etc. — **never read or copy those**; this is the PUBLIC app and the
+  privacy boundary above still applies. Tickers only.
+- The other APPROVED columns (CC ETFS, PREF INCOME, CRYPTO, COMMODITIES) are **not** in the default.
+- **Cadence:** a scheduled task re-reads the tab **each weekday before the open (~08:45 ET)** and,
+  if `wheel` or `growth` changed, updates `wheel_universe.json` and pushes (push → CI refresh). If
+  the scheduled task is ever missing, recreate it; if asked to update the default, read the sheet —
+  don't hand-edit from memory.
+
 ## Security TODO (still open)
 
 The git remote embeds a **plaintext GitHub PAT** (`ghp_…` in `git remote -v`).

@@ -1,11 +1,13 @@
 {
-  "note": "Signal universe \u2014 SYNCED DAILY from the private 'IBKR Wheel Dashboard' sheet (APPROVED tab WHEEL/GROWTH columns, minus any ticker marked 'Suspended' in SETTINGS). Tickers only; never account data. Edit the lists IN THE SHEET, not here \u2014 local edits are overwritten by the next sync. Duplicates are deduped at read time.",
+  "note": "DEFAULT app watchlist. Source of truth: the private 'IBKR Wheel Dashboard' Google Sheet (JH account, id 1CYRorcHPFfIjCdmO0s_w84DR_UZQ849W129LxMLcgI8), APPROVED tab — column A (under 'WHEEL') -> wheel, column F (under 'GROWTH *') -> growth. TICKERS ONLY; never read or store any other tab (Open Positions, Stock Lots, Covered Calls, Income, ...). The other APPROVED columns (CC ETFS, PREF INCOME, CRYPTO, COMMODITIES) are NOT part of the default. Synced daily pre-open from that tab; edit the SHEET, not here. Duplicates deduped at read time.",
   "wheel": [
     "TSLA",
     "SOFI",
+    "NVDA",
     "AMZN",
     "MSFT",
     "INTC",
+    "CEG",
     "CMG",
     "GLD",
     "SLV",
@@ -14,15 +16,21 @@
     "AAPL",
     "GOOG",
     "AMD",
+    "ZS",
     "SPCX",
     "META",
+    "CRDO",
     "ANT"
   ],
   "growth": [
     "PATH",
     "ISRG",
+    "NOW",
+    "CQQQ",
+    "ARM",
     "APP",
     "PURR",
+    "AAOI",
     "MRVL",
     "UGL"
   ]
