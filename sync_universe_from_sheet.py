@@ -2,25 +2,26 @@
 sync_universe_from_sheet.py — rebuild wheel_universe.json from the private IBKR Wheel
 Dashboard sheet, TICKERS ONLY.
 
-PRIVACY (see CLAUDE.md): this reads ONLY the `APPROVED` and `SETTINGS` tabs and emits ONLY
-ticker symbols. It must NEVER read, carry, or commit anything from the account tabs
-(Open Positions, Stock Lots, Covered Calls, Distributions, CAPITAL, Income, Performance).
+PRIVACY (see CLAUDE.md): this reads ONLY the `APPROVED` tab and emits ONLY ticker symbols.
+It must NEVER read, carry, or commit anything from the account tabs (Open Positions, Stock
+Lots, Covered Calls, Distributions, CAPITAL, Income, Performance) or any other tab.
 wheel_universe.json is tickers-only by construction; keep it that way.
 
-Rule (the owner's spec):
-  1. Take the approved tickers from the APPROVED tab's WHEEL and GROWTH* columns.
-  2. Drop any ticker whose SETTINGS 'Sleeve' is 'Suspended'.
-  -> wheel = APPROVED.WHEEL  - suspended
-     growth = APPROVED.GROWTH - suspended
+Rule (the owner's spec): the APPROVED tab is a matrix, one category per column. Only two
+columns feed the public list:
+  - column A, header "WHEEL"   -> wheel
+  - column F, header "GROWTH*" -> growth
+Taken verbatim, top to bottom. There is NO suspend/SETTINGS cross-reference — the owner
+curates these two columns directly in the sheet (add a ticker = it appears; delete it = it
+goes). Columns are found by header text, so inserting/reordering columns is safe.
 
-Inputs are the raw JSON returned by the Google Sheets `get_values` tool for each tab, i.e.
-an object with a "values" key holding a 2-D array of cell strings. This keeps the transform
-deterministic and unit-testable offline — the network read happens in the caller (a Claude
-session with the Sheets connector), never here.
+Input is the raw JSON returned by the Google Sheets `get_values` tool for the APPROVED tab,
+i.e. an object with a "values" key holding a 2-D array of cell strings. This keeps the
+transform deterministic and unit-testable offline — the network read happens in the caller
+(a Claude session with the Sheets connector), never here.
 
 Safety: on any parse failure or an implausibly empty result, this writes NOTHING and exits
-non-zero, so the caller keeps the last good committed list (same fallback principle as the
-retired sheets.py).
+non-zero, so the caller keeps the last good committed list.
 """
 
 import argparse
@@ -34,10 +35,8 @@ _TICKER = re.compile(r"^[A-Z][A-Z0-9.\-]{0,5}$")      # plausible US ticker
 # header/label words that must never be mistaken for a ticker
 _SKIP = {
     "WHEEL", "GROWTH", "CC", "ETF", "ETFS", "PREF", "INCOME", "CRYPTO", "COMMODITIES",
-    "OWN", "MANAGED", "HARD", "ASSETS", "SPECULATIVE", "TICKER", "SLEEVE", "CLASSIFY",
-    "SECTOR", "CATEGORIES", "SUSPENDED", "WHEEL", "NA", "N/A",
+    "OWN", "MANAGED", "HARD", "ASSETS", "SPECULATIVE", "TICKER", "NA", "N/A",
 }
-_SUSPENDED = "SUSPENDED"
 _BLANK_RUN_STOP = 4       # this many consecutive blank cells ends a column's list
 
 
@@ -65,9 +64,9 @@ def _find_header(rows, want_exact=None, want_prefix=None, max_scan=4):
     return None
 
 
-def _column_tickers(rows, header_row, col, suspended):
-    """Collect valid, non-suspended tickers down `col`, starting below `header_row`,
-    stopping after _BLANK_RUN_STOP consecutive blanks. De-duped, order preserved."""
+def _column_tickers(rows, header_row, col):
+    """Collect valid tickers down `col`, starting below `header_row`, stopping after
+    _BLANK_RUN_STOP consecutive blanks. De-duped, order preserved."""
     out, seen, blanks = [], set(), 0
     for row in rows[header_row + 1:]:
         val = _norm(row[col]) if col < len(row) else ""
@@ -79,52 +78,33 @@ def _column_tickers(rows, header_row, col, suspended):
         blanks = 0
         if val in _SKIP or not _TICKER.match(val):
             continue
-        if val in suspended or val in seen:
+        if val in seen:
             continue
         seen.add(val)
         out.append(val)
     return out
 
 
-def suspended_set(settings_values):
-    """Set of tickers whose SETTINGS 'Sleeve' == 'Suspended'."""
-    rows = settings_values
-    th = _find_header(rows, want_exact="TICKER")
-    sh = _find_header(rows, want_exact="SLEEVE")
-    if not th or not sh:
-        raise ValueError("SETTINGS: could not locate 'Ticker' and 'Sleeve' header columns")
-    tcol, scol = th[1], sh[1]
-    header_row = max(th[0], sh[0])
-    out = set()
-    for row in rows[header_row + 1:]:
-        tk = _norm(row[tcol]) if tcol < len(row) else ""
-        sl = _norm(row[scol]) if scol < len(row) else ""
-        if tk and _TICKER.match(tk) and sl == _SUSPENDED:
-            out.add(tk)
-    return out
-
-
-def build_lists(approved_values, settings_values):
-    """Return (wheel, growth) applying the owner's rule. Raises on an unusable parse."""
-    suspended = suspended_set(settings_values)
-
+def build_lists(approved_values):
+    """Return (wheel, growth) from the APPROVED tab's WHEEL (col A) and GROWTH* (col F)
+    columns, verbatim. Raises on an unusable parse."""
     wheel_hdr = _find_header(approved_values, want_exact="WHEEL")
     growth_hdr = _find_header(approved_values, want_prefix="GROWTH")
     if not wheel_hdr or not growth_hdr:
         raise ValueError("APPROVED: could not locate 'WHEEL' and 'GROWTH' header columns")
 
-    wheel = _column_tickers(approved_values, wheel_hdr[0], wheel_hdr[1], suspended)
-    growth = _column_tickers(approved_values, growth_hdr[0], growth_hdr[1], suspended)
+    wheel = _column_tickers(approved_values, wheel_hdr[0], wheel_hdr[1])
+    growth = _column_tickers(approved_values, growth_hdr[0], growth_hdr[1])
 
     if not wheel:
         raise ValueError("APPROVED: WHEEL column parsed empty — refusing to publish a blank list")
     return wheel, growth
 
 
-_NOTE = ("Signal universe — SYNCED DAILY from the private 'IBKR Wheel Dashboard' sheet "
-         "(APPROVED tab WHEEL/GROWTH columns, minus any ticker marked 'Suspended' in SETTINGS). "
-         "Tickers only; never account data. Edit the lists IN THE SHEET, not here — local edits "
-         "are overwritten by the next sync. Duplicates are deduped at read time.")
+_NOTE = ("Signal universe \u2014 SYNCED DAILY from the private 'IBKR Wheel Dashboard' sheet: "
+         "APPROVED tab column A (WHEEL) -> wheel, column F (GROWTH*) -> growth, verbatim. "
+         "Tickers only; never account data. Edit the lists IN THE SHEET, not here \u2014 local "
+         "edits are overwritten by the next sync. Duplicates are deduped at read time.")
 
 
 def render(wheel, growth):
@@ -132,17 +112,15 @@ def render(wheel, growth):
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(description="Rebuild wheel_universe.json from the sheet (tickers only).")
-    ap.add_argument("--approved", required=True, help="JSON file: get_values response for APPROVED tab")
-    ap.add_argument("--settings", required=True, help="JSON file: get_values response for SETTINGS tab")
+    ap = argparse.ArgumentParser(description="Rebuild wheel_universe.json from the APPROVED tab (tickers only).")
+    ap.add_argument("--approved", required=True, help="JSON file: get_values response for the APPROVED tab")
     ap.add_argument("--out", default=str(HERE / "wheel_universe.json"), help="target wheel_universe.json")
     ap.add_argument("--dry-run", action="store_true", help="print result + diff, write nothing")
     args = ap.parse_args(argv)
 
     try:
         approved = _values(json.loads(Path(args.approved).read_text()))
-        settings = _values(json.loads(Path(args.settings).read_text()))
-        wheel, growth = build_lists(approved, settings)
+        wheel, growth = build_lists(approved)
     except Exception as e:
         print(f"SYNC ABORTED (keeping last good list): {e}", file=sys.stderr)
         return 2
@@ -157,9 +135,7 @@ def main(argv=None):
     cur_w, cur_g = cur.get("wheel", []), cur.get("growth", [])
 
     def _diff(old, new_):
-        added = [t for t in new_ if t not in old]
-        removed = [t for t in old if t not in new_]
-        return added, removed
+        return [t for t in new_ if t not in old], [t for t in old if t not in new_]
     wa, wr = _diff(cur_w, wheel)
     ga, gr = _diff(cur_g, growth)
 
