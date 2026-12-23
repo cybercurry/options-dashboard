@@ -83,9 +83,12 @@ forgotten; do not "retire" it again.
   `Covered Calls`, `Income`, etc. — **never read or copy those**; this is the PUBLIC app and the
   privacy boundary above still applies. Tickers only.
 - The other APPROVED columns (CC ETFS, PREF INCOME, CRYPTO, COMMODITIES) are **not** in the default.
-- **Cadence:** a scheduled task re-reads the tab **each weekday before the open (~08:45 ET)** and,
-  if `wheel` or `growth` changed, updates `wheel_universe.json` and pushes (push → CI refresh). If
-  the scheduled task is ever missing, recreate it; if asked to update the default, read the sheet —
+- **Cadence:** a scheduled task re-reads the tab **daily at ~15:41 Dubai (11:41 UTC)** — after the
+  sheet's afternoon refresh, so it captures the full previous US trading day — and, if `wheel` or
+  `growth` changed, updates `wheel_universe.json` and pushes (push → CI refresh). The task is
+  `trig_018g84aif3hGjq97tkNhWTNr` ("Daily watchlist sync from sheet"); it needs the **Google Sheets
+  ("JH sheets")** connector attached in the routine settings to read the sheet. If the scheduled
+  task is ever missing, recreate it; if asked to update the default, read the sheet —
   don't hand-edit from memory.
 
 ## Security TODO (still open)

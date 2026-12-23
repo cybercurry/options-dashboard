@@ -1002,7 +1002,7 @@ function setUniv(v){ v=(v==='mine'?'mine':'default'); if(v===UNIV) return;
   UNIV=v; try{localStorage.setItem('oi_univ',v);}catch(e){} rebuild(); }
 function updateMeta(){
   const u=(DATA&&DATA.universe)||{};
-  const total=(UNIV==='mine')?MYWL.picks.size:(u.wheel||0);
+  const total=(UNIV==='mine')?MYWL.picks.size:((u.wheel||0)+(u.growth||0));
   const scope=(UNIV==='mine')?'your list':'default watchlist';
   const el=document.getElementById('meta'); if(el)
     el.innerHTML=`<b>${READY.length} setup${READY.length===1?'':'s'} ready</b> + <b>${LEAPQ.length} LEAP${LEAPQ.length===1?'':'s'}</b> from ${total} name${total===1?'':'s'} · ${scope}`;
@@ -1528,10 +1528,10 @@ function sortOv(arr){
 function renderWatchTable(){
   const host=document.getElementById('ov-watch'); if(!host) return;
   const omap={}; (DATA.overview||[]).forEach(o=>omap[o.ticker]=o);
-  // "Default" rows = the wheel watchlist only (never the user-union the scan folds in, and never
-  // the optional growth names — the default view is wheel-only; growth is user-defined/optional).
+  // "Default" rows = the hand-curated watchlist = WHEEL + GROWTH names (never the user-union the
+  // scan folds in). Growth is part of the default view (Jay, Dec 2026); matches activeSet().
   const u=(DATA.universe||{});
-  const dset=new Set((u.wheel_names||[]).map(t=>String(t).toUpperCase()));
+  const dset=new Set([...(u.wheel_names||[]), ...(u.growth_names||[])].map(t=>String(t).toUpperCase()));
   const all=sortOv((DATA.overview||[]).filter(o=>dset.has(String(o.ticker||'').toUpperCase())));
   const mine=UNIV==='mine';
   const ivrW=DATA.iv_rank_weeks||0;
