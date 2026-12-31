@@ -272,8 +272,15 @@ PULSE = [("^GSPC", "S&P 500", "", False), ("^NDX", "Nasdaq 100", "", False), ("^
          ("^N225", "Nikkei", "", False), ("^HSI", "Hang Seng", "", False), ("^KS11", "KOSPI", "", False)]
 # Second pulse line — commodities, then crypto, then forex (a separate row on desktop; on mobile it
 # merges with line 1 into one continuous grid). Both oils sit together; BTC/ETH/HYPE sit together.
-PULSE2 = [("CL=F", "WTI Oil", "$", False), ("BZ=F", "Brent Oil", "$", False),
-          ("GC=F", "Gold", "$", False), ("SI=F", "Silver", "$", False),
+# NOTE (2026-12-31): Yahoo gated CME futures (CL=F/BZ=F/GC=F/SI=F) to SIGNED-IN sessions only as of
+# 2026-12-29 under new CME licensing, so the anonymous server-side pull returns nothing (the tiles
+# went to dashes). Interim fix: use the liquid ETF proxies Yahoo itself now substitutes
+# (USO/BNO/GLD/SLV) — keyless, reliable, and ETFs are NOT gated (the sector tiles pull ETFs from
+# Yahoo fine). The price shown is the ETF, so the labels name it. TODO (post-New-Year): revisit a
+# keyed feed for the real spot/futures number — e.g. Twelve Data (XAU/XAG) + FRED (WTI/Brent) — and
+# watch whether more free feeds get locked down before committing.
+PULSE2 = [("USO", "Oil · USO", "$", False), ("BNO", "Brent · BNO", "$", False),
+          ("GLD", "Gold · GLD", "$", False), ("SLV", "Silver · SLV", "$", False),
           ("BTC-USD", "Bitcoin", "$", False), ("ETH-USD", "Ethereum", "$", False), ("cg:hyperliquid", "HYPE", "$", False),
           ("DX-Y.NYB", "DXY", "", False), ("EURUSD=X", "EUR/USD", "", False)]
 SECTORS = [("XLK", "Technology"), ("XLF", "Financials"), ("XLV", "Health Care"), ("XLE", "Energy"),
